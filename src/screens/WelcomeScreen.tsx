@@ -3,7 +3,7 @@ import React from "react";
 
 export default function WelcomeScreen() {
   return (
-    <View>
+    <View className="">
       <Text>WelcomeScreen</Text>
     </View>
   );

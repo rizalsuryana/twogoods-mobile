@@ -7,7 +7,26 @@ module.exports = {
   ],
   presets: [require("nativewind/preset")],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        primary: {
+          main: "#8000ff",
+          bgmain: "#f4f4f4",
+          textprimary: "#333333",
+
+          border: "#E5E7EB",
+        },
+        secondary: {
+          textsecondary: "#6B7280",
+        },
+      },
+      fontFamily: {
+        openReguler: ["OpenSansReguler"],
+        openMedium: ["OpenSansMedium"],
+        openSemi: ["OpenSansSemi"],
+        openBold: ["OpenSansBold"],
+      },
+    },
   },
   plugins: [],
 };
