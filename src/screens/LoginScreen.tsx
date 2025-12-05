@@ -1,4 +1,10 @@
-import { View, Text, TouchableWithoutFeedback, Keyboard } from "react-native";
+import {
+  View,
+  Text,
+  TouchableWithoutFeedback,
+  Keyboard,
+  Alert,
+} from "react-native";
 import React from "react";
 import { useForm } from "react-hook-form";
 import Input from "../components/Input";
@@ -7,8 +13,20 @@ import Button from "../components/Button";
 import InputPassword from "../components/InputPassword";
 import { LoginProps } from "../types/navigation";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { setError, setLoading } from "../store/slice/uiSlice";
+import { login } from "../services/auth.service";
+
+const LoginDummy = {
+  email: "mhd.ysf@mail.com",
+  password: "XadminY12#",
+  name: "Haidar Yusuf",
+};
 
 export default function LoginScreen({ navigation }: LoginProps) {
+  const dispatch = useAppDispatch();
+  const loading = useAppSelector((state) => state.ui.isLoading);
+
   const {
     control,
     handleSubmit,
@@ -21,8 +39,48 @@ export default function LoginScreen({ navigation }: LoginProps) {
     },
   });
 
-  const handleOnSubmit = (data: LoginForm) => {
-    console.log("Data : ", data);
+  const handleOnSubmit = async (data: LoginForm) => {
+    try {
+      dispatch(setLoading(true));
+      // const response = await login(data);
+      let response = null;
+
+      if (
+        data.email === LoginDummy.email &&
+        data.password === LoginDummy.password
+      ) {
+        response = {
+          customer: { fullName: LoginDummy.name },
+        };
+      }
+
+      if (!response) {
+        throw new Error("Email atau password anda tidak sesuai.");
+      }
+
+      navigation.reset({
+        index: 0,
+        routes: [
+          {
+            name: "MainTabs",
+            params: {
+              screen: "Home",
+              params: { fullName: response },
+            },
+          },
+        ],
+      });
+    } catch (error: any) {
+      const errorMsg =
+        error.response?.data?.message ||
+        error.message ||
+        "Login gagal. Silahkan coba lagi";
+
+      dispatch(setError(errorMsg));
+      Alert.alert("Login Gagal. Silahkan coba lagi.", errorMsg);
+    } finally {
+      dispatch(setLoading(false));
+    }
   };
 
   return (
@@ -62,19 +120,13 @@ export default function LoginScreen({ navigation }: LoginProps) {
               control={control}
               rules={{
                 required: "Password is required",
-                pattern: {
-                  value:
-                    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-                  message:
-                    "Password must contain 1 lowercase, 1 uppercase, numbers, special characters, and at least 8 characters",
-                },
               }}
               errors={errors}
               clearErrors={clearErrors}
             />
             <Button
               label="Login"
-              onPress={() => handleSubmit(handleOnSubmit)}
+              onPress={handleSubmit(handleOnSubmit)}
               fullWidth={true}
               className="mt-10 rounded-lg bg-primary-main"
             />

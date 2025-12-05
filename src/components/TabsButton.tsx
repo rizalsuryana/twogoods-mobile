@@ -12,12 +12,14 @@ type TabButtonProps = {
   buttons: TabButtonType[];
   selectedTab: number;
   setSelectedTab: (index: number) => void;
+  resetForm: () => void;
 };
 
 export default function TabsButton({
   buttons,
   selectedTab,
   setSelectedTab,
+  resetForm,
 }: TabButtonProps) {
   const [dimesions, setDimension] = useState({ height: 20, width: 100 });
 
@@ -45,6 +47,7 @@ export default function TabsButton({
     tabPositionX.value = withTiming(buttonWidth * index, {}, () => {
       runOnJS(handlePress)(index);
     });
+    resetForm();
   };
 
   return (

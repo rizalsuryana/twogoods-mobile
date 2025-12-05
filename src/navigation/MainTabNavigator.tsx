@@ -2,6 +2,9 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { MainTabParamList } from "../types/navigation";
 import HomeScreen from "../screens/HomeScreen";
 import { Ionicons } from "@expo/vector-icons";
+import ProfileScreen from "../screens/ProfileScreen";
+import ProductsScreen from "../screens/ProductsScreen";
+import BlankScreen from "../screens/BlankScreen";
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -33,6 +36,10 @@ export default function MainTabNavigator() {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen name="Product" component={ProductsScreen} />
+      <Tab.Screen name="Transaction" component={BlankScreen} />
+      <Tab.Screen name="History" component={BlankScreen} />
     </Tab.Navigator>
   );
 }

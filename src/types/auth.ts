@@ -17,17 +17,16 @@ export type RegisterForm = {
   birthdate?: string;
 };
 
-export type Customer = {
-  id: string;
-  fullname: string;
-  birthdate: string;
-  address: string;
-  phoneNumber: string;
-  email: string;
+export type User = {
+  userId: string;
   role: string;
+  email: string;
+  name: string;
+  profilePicture: string;
+  location: string;
 };
 
 export type LoginResponse = {
   token: string;
-  customer: Customer;
+  customer: User;
 };

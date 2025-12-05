@@ -1,4 +1,10 @@
-import { View, Text, TextInputProps, TextInput } from "react-native";
+import {
+  View,
+  Text,
+  TextInputProps,
+  TextInput,
+  InputModeOptions,
+} from "react-native";
 import React from "react";
 import {
   Controller,
@@ -21,6 +27,7 @@ interface InputProps<T extends FieldValues> extends TextInputProps {
   rules?: RegisterOptions<T>;
   errors: FieldErrors<T>;
   clearErrors: UseFormClearErrors<T>;
+  typeInput?: InputModeOptions;
 }
 
 export default function Input<T extends FieldValues>({
@@ -32,6 +39,7 @@ export default function Input<T extends FieldValues>({
   rules,
   errors,
   clearErrors,
+  typeInput,
   ...propsOther
 }: InputProps<T>) {
   const hasError = !!errors[name];
@@ -65,6 +73,7 @@ export default function Input<T extends FieldValues>({
               style={{ marginRight: 8 }}
             />
             <TextInput
+              inputMode={typeInput}
               value={value}
               onChangeText={(val) => {
                 onChange(val);
