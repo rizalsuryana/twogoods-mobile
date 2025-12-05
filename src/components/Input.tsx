@@ -38,7 +38,7 @@ export default function Input<T extends FieldValues>({
 
   return (
     <View>
-      <Text className="mb-1 text-sm font-medium text-primary-textprimary">
+      <Text className="mb-1 text-lg font-medium text-primary-textprimary">
         {label}
       </Text>
       <Controller
@@ -47,14 +47,21 @@ export default function Input<T extends FieldValues>({
         rules={rules}
         render={({ field: { onChange, value } }) => (
           <View
-            className={`flex-row items-center px-3 border ${
+            className={`flex-row items-center px-3 border rounded-lg bg-white ${
               hasError ? "border-red-500" : "border-primary-border"
             }`}
+            style={{
+              shadowColor: "#000",
+              shadowOpacity: 0.08,
+              shadowRadius: 3,
+              shadowOffset: { width: 0, height: 1 },
+              elevation: 1,
+            }}
           >
             <Ionicons
               name={icon}
               size={18}
-              color={hasError ? "#ef4444" : "#e5e7eb"}
+              color={hasError ? "#ef4444" : "#9ca3af"}
               style={{ marginRight: 8 }}
             />
             <TextInput

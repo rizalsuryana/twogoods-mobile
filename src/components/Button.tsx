@@ -4,8 +4,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { Size } from "../types/utils.type";
 
 interface PropsButton {
-  onPress: (id?: string) => void;
-  id?: string;
+  onPress: () => void;
+  buttonId?: string;
   label: string;
   className: string;
   size?: Size;
@@ -14,19 +14,23 @@ interface PropsButton {
   loading?: boolean;
   disabled?: boolean;
   fullWidth?: boolean;
+  labelColor?: string;
+  sizeIcon?: number;
 }
 
 export default function Button({
   onPress,
   label,
-  id,
+  buttonId,
   size = "md",
   className,
-  disabled,
+  disabled = false,
   fullWidth,
   loading,
   leftIcon,
   rightIcon,
+  labelColor = "text-white",
+  sizeIcon = 18,
 }: PropsButton) {
   const sizeStyles = {
     sm: "py-2 px-3",
@@ -36,33 +40,27 @@ export default function Button({
 
   return (
     <Pressable
-      onPress={() => onPress?.(id)}
+      onPress={() => onPress()}
       className={`${fullWidth ? "w-full" : ""} rounded-lg`}
+      style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
     >
-      {({ pressed }) => (
-        <View
-          className={`flex-row items-center justify-center gap-2 rounded-lg
-            ${sizeStyles[size]}
-            ${pressed && !disabled ? "opacity-90 scale-95" : ""}
-            ${disabled ? "opacity-50" : ""}`}
-        >
-          {loading && (
-            <ActivityIndicator color={"white"} size="small" className="mr-2" />
-          )}
+      <View
+        className={`flex-row items-center justify-center gap-2 rounded-lg
+      ${sizeStyles[size]}
+      ${className}
+      ${disabled ? "opacity-50" : ""}`}
+      >
+        {loading && <ActivityIndicator color={"white"} size="small" />}
+        {!loading && leftIcon && (
+          <Ionicons name={leftIcon} size={sizeIcon} color="#fff" />
+        )}
 
-          {!loading && leftIcon && (
-            <Ionicons name={leftIcon} size={18} color={"#fff"} />
-          )}
+        <Text className={`font-semibold text-lg ${labelColor}`}>{label}</Text>
 
-          <Text className={`font-medium text-primary-textprimary`}>
-            {label}
-          </Text>
-
-          {!loading && rightIcon && (
-            <Ionicons name={rightIcon} size={18} color={"#fff"} />
-          )}
-        </View>
-      )}
+        {!loading && rightIcon && (
+          <Ionicons name={rightIcon} size={sizeIcon} color="#fff" />
+        )}
+      </View>
     </Pressable>
   );
 }
