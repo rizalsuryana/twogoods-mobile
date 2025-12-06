@@ -5,22 +5,25 @@ import {
   Control,
   FieldErrors,
   RegisterOptions,
+  FieldValues,
+  UseFormClearErrors,
+  FieldPath,
 } from "react-hook-form";
 
 import { Ionicons } from "@expo/vector-icons";
 
-interface InputPassProps extends TextInputProps {
+interface InputPassProps<T extends FieldValues> extends TextInputProps {
   label: string;
-  name: string;
+  name: FieldPath<T>;
   icon?: keyof typeof Ionicons.glyphMap;
   placeholder?: string;
-  control: Control<any>;
-  rules?: RegisterOptions;
-  errors: FieldErrors;
-  clearErrors: (name?: string | string[]) => void;
+  control: Control<T>;
+  rules?: RegisterOptions<T>;
+  errors: FieldErrors<T>;
+  clearErrors: UseFormClearErrors<T>;
 }
 
-export default function Input({
+export default function InputPassword<T extends FieldValues>({
   label,
   name,
   icon = "lock-closed-outline",
@@ -31,13 +34,13 @@ export default function Input({
   clearErrors,
   secureTextEntry,
   ...propsOther
-}: InputPassProps) {
+}: InputPassProps<T>) {
   const hasError = !!errors[name];
   const [showPass, setShowPass] = useState(false);
 
   return (
     <View>
-      <Text className="mb-1 text-sm font-medium text-primary-textprimary">
+      <Text className="mb-1 text-lg font-medium text-primary-textprimary">
         {label}
       </Text>
       <Controller
@@ -46,9 +49,16 @@ export default function Input({
         rules={rules}
         render={({ field: { onChange, value } }) => (
           <View
-            className={`flex-row items-center pb-2 border-b ${
+            className={`flex-row items-center px-3 border rounded-lg bg-white ${
               hasError ? "border-red-500" : "border-primary-border"
             }`}
+            style={{
+              shadowColor: "#000",
+              shadowOpacity: 0.08,
+              shadowRadius: 3,
+              shadowOffset: { width: 0, height: 1 },
+              elevation: 1,
+            }}
           >
             <Ionicons
               name={icon}

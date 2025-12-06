@@ -1,4 +1,10 @@
-import { View, Text, TextInputProps, TextInput } from "react-native";
+import {
+  View,
+  Text,
+  TextInputProps,
+  TextInput,
+  InputModeOptions,
+} from "react-native";
 import React from "react";
 import {
   Controller,
@@ -21,6 +27,7 @@ interface InputProps<T extends FieldValues> extends TextInputProps {
   rules?: RegisterOptions<T>;
   errors: FieldErrors<T>;
   clearErrors: UseFormClearErrors<T>;
+  typeInput?: InputModeOptions;
 }
 
 export default function Input<T extends FieldValues>({
@@ -32,13 +39,14 @@ export default function Input<T extends FieldValues>({
   rules,
   errors,
   clearErrors,
+  typeInput,
   ...propsOther
 }: InputProps<T>) {
   const hasError = !!errors[name];
 
   return (
     <View>
-      <Text className="mb-1 text-sm font-medium text-primary-textprimary">
+      <Text className="mb-1 text-lg font-medium text-primary-textprimary">
         {label}
       </Text>
       <Controller
@@ -47,17 +55,25 @@ export default function Input<T extends FieldValues>({
         rules={rules}
         render={({ field: { onChange, value } }) => (
           <View
-            className={`flex-row items-center px-3 border ${
+            className={`flex-row items-center px-3 border rounded-lg bg-white ${
               hasError ? "border-red-500" : "border-primary-border"
             }`}
+            style={{
+              shadowColor: "#000",
+              shadowOpacity: 0.08,
+              shadowRadius: 3,
+              shadowOffset: { width: 0, height: 1 },
+              elevation: 1,
+            }}
           >
             <Ionicons
               name={icon}
               size={18}
-              color={hasError ? "#ef4444" : "#e5e7eb"}
+              color={hasError ? "#ef4444" : "#9ca3af"}
               style={{ marginRight: 8 }}
             />
             <TextInput
+              inputMode={typeInput}
               value={value}
               onChangeText={(val) => {
                 onChange(val);
