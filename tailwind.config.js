@@ -10,13 +10,14 @@ module.exports = {
     extend: {
       colors: {
         primary: {
-          main: "#8000ff",
+          main: "#603678",
           bgmain: "#f4f4f4",
           textprimary: "#333333",
 
           border: "#E5E7EB",
         },
         secondary: {
+          bgsecondary: "#8F72B2",
           textsecondary: "#6B7280",
         },
       },
