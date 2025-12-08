@@ -1,11 +1,36 @@
-import { View, Text } from "react-native";
+import { View, Text, Pressable, Alert } from "react-native";
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { setLoading } from "../store/slice/uiSlice";
+import { setLogout } from "../store/slice/authSlice";
+import { logout } from "../services/auth.service";
+import Button from "../components/Button";
 
 export default function ProfileScreen() {
+  const dispatch = useAppDispatch();
+  const loading = useAppSelector((state) => state.ui.isLoading);
+
+  const handleLogout = async () => {
+    try {
+      dispatch(setLoading(true));
+      logout();
+
+      await dispatch(setLogout());
+    } catch (error) {
+      Alert.alert("Logout Failed", "Something went wrong while logging out.");
+    } finally {
+      dispatch(setLoading(false));
+    }
+  };
+
   return (
     <SafeAreaView className="items-center justify-center flex-1">
-      <Text>ProfileScreen</Text>
+      <Button
+        label="Logout"
+        className="!rounded-lg bg-primary-main"
+        onPress={handleLogout}
+      />
     </SafeAreaView>
   );
 }

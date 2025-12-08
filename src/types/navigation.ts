@@ -8,11 +8,20 @@ export type RootStackParamList = {
 };
 
 export type MainTabParamList = {
-  Home: { email?: string };
-  Profile: undefined;
-  Product: undefined;
+  Home: undefined;
+  Wistlist: undefined;
+  AIGenerate: undefined;
   Transaction: undefined;
-  History: undefined;
+  Profile: undefined;
+};
+
+export type MainStackParamList = {
+  MainTabs: undefined;
+  Products?: undefined;
+  ProductDetail?: { id: string };
+  Checkout?: undefined;
+  History?: undefined;
+  Cart?: undefined;
 };
 
 export type LoginProps = NativeStackScreenProps<RootStackParamList, "Login">;

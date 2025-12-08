@@ -20,12 +20,8 @@ import { login } from "../services/auth.service";
 import { buttonTabsRegister, TabSignUpEnum } from "../types/ui";
 import TabsButton from "../components/TabsButton";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
-
-const LoginDummy = {
-  email: "mhd.ysf@mail.com",
-  password: "XadminY12#",
-  name: "Haidar Yusuf",
-};
+import { setLogin } from "../store/slice/authSlice";
+import { getLoginErrorMsg } from "../utils/helper";
 
 export default function LoginScreen({ navigation }: LoginProps) {
   const dispatch = useAppDispatch();
@@ -47,45 +43,21 @@ export default function LoginScreen({ navigation }: LoginProps) {
     },
   });
 
-  const handleOnSubmit = async (data: LoginForm) => {
+  const handleOnSubmit = async (
+    data: LoginForm,
+    whoIs: "customer" | "merchant"
+  ) => {
     try {
       dispatch(setLoading(true));
-      // const response = await login(data);
-      let response = null;
+      const response = await login(data, whoIs);
 
-      if (
-        data.email === LoginDummy.email &&
-        data.password === LoginDummy.password
-      ) {
-        response = {
-          customer: { fullName: LoginDummy.name },
-        };
-      }
-
-      if (!response) {
-        throw new Error("Email atau password anda tidak sesuai.");
-      }
-
-      navigation.reset({
-        index: 0,
-        routes: [
-          {
-            name: "MainTabs",
-            params: {
-              screen: "Home",
-              params: { fullName: response },
-            },
-          },
-        ],
-      });
+      const { user } = response;
+      dispatch(setLogin(user));
     } catch (error: any) {
-      const errorMsg =
-        error.response?.data?.message ||
-        error.message ||
-        "Login gagal. Silahkan coba lagi";
+      const errorMsg = getLoginErrorMsg(error);
 
       dispatch(setError(errorMsg));
-      Alert.alert("Login Gagal. Silahkan coba lagi.", errorMsg);
+      Alert.alert("Login Failed.", errorMsg);
     } finally {
       dispatch(setLoading(false));
     }
@@ -161,8 +133,11 @@ export default function LoginScreen({ navigation }: LoginProps) {
                       clearErrors={clearErrors}
                     />
                     <Button
+                      loading={loading}
                       label="Login"
-                      onPress={handleSubmit(handleOnSubmit)}
+                      onPress={handleSubmit((data) =>
+                        handleOnSubmit(data, "customer")
+                      )}
                       fullWidth={true}
                       className="mt-10 rounded-lg bg-primary-main"
                       leftIcon="bag-handle-outline"
@@ -171,7 +146,7 @@ export default function LoginScreen({ navigation }: LoginProps) {
                 </View>
               ) : (
                 <View className="">
-                  <View className="items-center my-3">
+                  <View className="items-center my-3 mb-10">
                     <Image
                       source={require("../../assets/login-merchant.png")}
                       style={{ width: 200, height: 150 }}
@@ -210,7 +185,9 @@ export default function LoginScreen({ navigation }: LoginProps) {
                     />
                     <Button
                       label="Login"
-                      onPress={handleSubmit(handleOnSubmit)}
+                      onPress={handleSubmit((data) =>
+                        handleOnSubmit(data, "merchant")
+                      )}
                       fullWidth={true}
                       className="mt-10 rounded-lg bg-primary-main"
                       leftIcon="storefront-outline"

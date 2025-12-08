@@ -1,7 +1,8 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { User } from "../types/auth";
 
-const TOKEN_KEY = 'auth_token';
-const CUSTOMER_KEY = 'customer_data';
+const TOKEN_KEY = "auth_token";
+const USER_KEY = "user_data";
 
 export const storage = {
   async saveToken(token: string): Promise<void> {
@@ -12,16 +13,16 @@ export const storage = {
     return await AsyncStorage.getItem(TOKEN_KEY);
   },
 
-  async saveCustomer(customer: any): Promise<void> {
-    await AsyncStorage.setItem(CUSTOMER_KEY, JSON.stringify(customer));
+  async saveUser(user: User): Promise<void> {
+    await AsyncStorage.setItem(USER_KEY, JSON.stringify(user));
   },
 
-  async getCustomer(): Promise<any | null> {
-    const data = await AsyncStorage.getItem(CUSTOMER_KEY);
+  async getUser(): Promise<User | null> {
+    const data = await AsyncStorage.getItem(USER_KEY);
     return data ? JSON.parse(data) : null;
   },
 
   async clearAuth(): Promise<void> {
-    await AsyncStorage.multiRemove([TOKEN_KEY, CUSTOMER_KEY]);
+    await AsyncStorage.multiRemove([TOKEN_KEY, USER_KEY]);
   },
 };
