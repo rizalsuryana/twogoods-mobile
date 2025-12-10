@@ -1,30 +1,37 @@
-import { Product, ProductListResponse, ProductParams, UpdateProductRequest } from "../types/products";
+import { Product, ProductResponse, ProductParams } from "../types/products";
 import { api } from "./api";
 
-export async function getProducts(params:ProductParams = {}): Promise<ProductListResponse> {
+export async function getProducts(
+  params: ProductParams = {}
+): Promise<ProductResponse> {
+  const { page = 0, pageSize = 10, sortDir = "desc" } = params;
 
-    const {
-        page= 1,
-        pageSize= 10,
-        sortDir= "asc"
-    } = params;
+  const res = await api.get("/products", {
+    params: { page, size: pageSize, sortDir },
+  });
 
-    const res = await api.get("/products", {params: {page, pageSize, sortDir}})
-
-    return res.data;
+  return res.data;
 }
 
 export async function getProductById(id: string): Promise<Product> {
-    const res = await api.get(`/products/${id}`);
-    return res.data;
+  const res = await api.get(`/products/${id}`);
+  return res.data;
 }
 
-export async function updateProduct(data: UpdateProductRequest): Promise<Product> {
-    const { id, ...productData } = data;
-    const res = await api.put(`/products/${id}`, productData);
-    return res.data;
-}
+export async function getProductsByMerchantId(
+  merchantId: string,
+  params: ProductParams = {}
+): Promise<ProductResponse> {
+  const { page = 0, pageSize = 10, sortDir = "desc" } = params;
 
-export async function deleteProduct(id: string): Promise<void> {
-    await api.delete(`/products/${id}`);
+  const res = await api.get("/products", {
+    params: {
+      page,
+      size: pageSize,
+      sortDir,
+      merchantId,
+    },
+  });
+
+  return res.data;
 }

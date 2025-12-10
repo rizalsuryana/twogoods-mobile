@@ -39,11 +39,11 @@ export async function isAuthenticated(): Promise<boolean> {
 
 export async function register(
   credentials: RegisterForm,
-  theRole: "customer" | "merchant"
+  theRole: "CUSTOMER" | "MERCHANT"
 ): Promise<LoginResponse> {
   let res = null;
 
-  if (theRole === "customer") {
+  if (theRole === "CUSTOMER") {
     res = await api.post("auth/register/customer", credentials);
   } else {
     res = await api.post("auth/register/merchant", credentials);

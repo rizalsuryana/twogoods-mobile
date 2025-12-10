@@ -1,6 +1,6 @@
 import { View, Text, Pressable, Image } from "react-native";
 import React from "react";
-import Button from "../components/Button";
+import Button from "../../components/Button";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type Props = {
@@ -16,7 +16,7 @@ export default function WelcomeScreen({ onContinue }: Props) {
         </Text>
         <View className="flex-1 ">
           <Image
-            source={require("../../assets/welcome.jpg")}
+            source={require("../../../assets/welcome.jpg")}
             style={{ height: 420, width: 280 }}
             resizeMode="contain"
             className="self-end rounded-l-[78]"

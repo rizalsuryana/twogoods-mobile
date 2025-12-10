@@ -3,6 +3,15 @@ export const truncate = (str: string, length: number) => {
   return str.slice(0, length) + "...";
 };
 
+export const getInitialsName = (fullname: string): string => {
+  if (!fullname.trim()) return "";
+  const names = fullname.trim().split(" ");
+  if (names.length >= 2) {
+    return (names[0][0] + names[names.length - 1][0]).toUpperCase();
+  }
+  return names[0][0].toUpperCase();
+};
+
 export const getLoginErrorMsg = (error: any): string => {
   if (error.response) {
     const statusCode = error.response.status;

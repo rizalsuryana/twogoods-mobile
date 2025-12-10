@@ -3,10 +3,12 @@ import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { MainStackParamList } from "../types/navigation";
 import MainTabNavigator from "./MainTabNavigator";
-import ProductsScreen from "../screens/ProductsScreen";
-import ProductDetailScreen from "../screens/ProductDetailScreen";
-import CartScreen from "../screens/CartScreen";
-import CheckoutScreen from "../screens/CheckoutScreen";
+import ProductsScreen from "../screens/product/ProductsScreen";
+import ProductDetailScreen from "../screens/product/ProductDetailScreen";
+import CartScreen from "../screens/cart/CartScreen";
+import CheckoutScreen from "../screens/cart/CheckoutScreen";
+import MerchantProductScreen from "../screens/product/MerchantProductScreen";
+import SearchScreen from "../screens/etc/SearchScreen";
 
 const Stack = createNativeStackNavigator<MainStackParamList>();
 
@@ -18,6 +20,12 @@ export default function MainStackNavigator() {
       <Stack.Screen name="ProductDetail" component={ProductDetailScreen} />
       <Stack.Screen name="Cart" component={CartScreen} />
       <Stack.Screen name="Checkout" component={CheckoutScreen} />
+      <Stack.Screen name="MerchantProfile" component={MerchantProductScreen} />
+      <Stack.Screen
+        options={{ animation: "none" }}
+        name="SearchProducts"
+        component={SearchScreen}
+      />
     </Stack.Navigator>
   );
 }

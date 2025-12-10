@@ -5,29 +5,44 @@ import {
   TextInput,
   TextInputProps,
 } from "react-native";
-import React from "react";
+import React, { forwardRef } from "react";
 import { Ionicons } from "@expo/vector-icons";
+import Button from "./Button";
 
 interface InputProps extends TextInputProps {
   name: string;
   icon?: keyof typeof Ionicons.glyphMap;
   placeholder?: string;
   typeInput?: InputModeOptions;
-  value: string;
+  value?: string;
   onChangeText?: (text: string) => void;
   className: string;
+  isButton?: boolean;
+  classButton?: string;
+  labelButton?: string;
+  labelButtonColor?: string;
+  buttonOnPress?: () => void;
 }
 
-export default function InputBasic({
-  name,
-  icon,
-  placeholder,
-  typeInput,
-  onChangeText,
-  value,
-  className,
-  ...props
-}: InputProps) {
+function InputBasic(
+  {
+    name,
+    icon,
+    placeholder,
+    typeInput,
+    onChangeText,
+    value,
+    className,
+    isButton = false,
+    classButton,
+    buttonOnPress,
+    labelButton,
+    labelButtonColor,
+    readOnly,
+    ...props
+  }: InputProps,
+  ref: React.Ref<TextInput>
+) {
   return (
     <View
       className={`${className} flex-row items-center px-3 border rounded-lg bg-white border-primary-border`}
@@ -46,13 +61,26 @@ export default function InputBasic({
         style={{ marginRight: 8 }}
       />
       <TextInput
+        ref={ref}
+        readOnly={readOnly}
         inputMode={typeInput}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor="#d1d5db"
         className="flex-1 text-base text-primary-textprimary"
+        onFocus={props.onFocus}
       />
+      {isButton && (
+        <Button
+          className={`${classButton}`}
+          label={`${labelButton}`}
+          onPress={() => buttonOnPress}
+          labelColor={`${labelButtonColor}`}
+        />
+      )}
     </View>
   );
 }
+
+export default forwardRef<TextInput, InputProps>(InputBasic);

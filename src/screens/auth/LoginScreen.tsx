@@ -8,20 +8,20 @@ import {
 } from "react-native";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
-import Input from "../components/Input";
-import { LoginForm } from "../types/auth";
-import Button from "../components/Button";
-import InputPassword from "../components/InputPassword";
-import { LoginProps } from "../types/navigation";
+import Input from "../../components/Input";
+import { LoginForm } from "../../types/auth";
+import Button from "../../components/Button";
+import InputPassword from "../../components/InputPassword";
+import { LoginProps } from "../../types/navigation";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { setError, setLoading } from "../store/slice/uiSlice";
-import { login } from "../services/auth.service";
-import { buttonTabsRegister, TabSignUpEnum } from "../types/ui";
-import TabsButton from "../components/TabsButton";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { setError, setLoading } from "../../store/slice/uiSlice";
+import { login } from "../../services/auth.service";
+import { buttonTabsRegister, TabSignUpEnum } from "../../types/ui";
+import TabsButton from "../../components/TabsButton";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
-import { setLogin } from "../store/slice/authSlice";
-import { getLoginErrorMsg } from "../utils/helper";
+import { setLogin } from "../../store/slice/authSlice";
+import { getLoginErrorMsg } from "../../utils/helper";
 
 export default function LoginScreen({ navigation }: LoginProps) {
   const dispatch = useAppDispatch();
@@ -97,7 +97,7 @@ export default function LoginScreen({ navigation }: LoginProps) {
                 <View className="">
                   <View className="items-center">
                     <Image
-                      source={require("../../assets/login-customer.png")}
+                      source={require("../../../assets/login-customer.png")}
                       style={{ width: 200, height: 200 }}
                       resizeMode="contain"
                       className=""
@@ -131,6 +131,9 @@ export default function LoginScreen({ navigation }: LoginProps) {
                       }}
                       errors={errors}
                       clearErrors={clearErrors}
+                      onSubmitEditing={handleSubmit((data) =>
+                        handleOnSubmit(data, "customer")
+                      )}
                     />
                     <Button
                       loading={loading}
@@ -148,7 +151,7 @@ export default function LoginScreen({ navigation }: LoginProps) {
                 <View className="">
                   <View className="items-center my-3 mb-10">
                     <Image
-                      source={require("../../assets/login-merchant.png")}
+                      source={require("../../../assets/login-merchant.png")}
                       style={{ width: 200, height: 150 }}
                       resizeMode="stretch"
                       className="rounded-tl-[3rem] rounded-br-[3rem] bg-slate-400"
@@ -177,6 +180,9 @@ export default function LoginScreen({ navigation }: LoginProps) {
                       placeholder="Enter your password"
                       icon="lock-closed-outline"
                       control={control}
+                      onSubmitEditing={handleSubmit((data) =>
+                        handleOnSubmit(data, "merchant")
+                      )}
                       rules={{
                         required: "Password is required",
                       }}

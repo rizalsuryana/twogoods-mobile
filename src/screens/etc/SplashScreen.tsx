@@ -23,7 +23,7 @@ export default function SplashScreen() {
   return (
     <View className="items-center justify-center flex-1 bg-white">
       <Animated.Image
-        source={require("../../assets/logo-2goods-new-color.png")}
+        source={require("../../../assets/logo-2goods-new-color.png")}
         style={{
           width: 200,
           height: 200,

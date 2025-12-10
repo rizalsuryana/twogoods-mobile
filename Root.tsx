@@ -1,8 +1,8 @@
 import { View, Text } from "react-native";
 import React, { useEffect, useState } from "react";
-import WelcomeScreen from "./src/screens/WelcomeScreen";
+import WelcomeScreen from "./src/screens/auth/WelcomeScreen";
 import Loading from "./src/components/Loading";
-import SplashScreen from "./src/screens/SplashScreen";
+import SplashScreen from "./src/screens/etc/SplashScreen";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setLogin } from "./src/store/slice/authSlice";
 import { storage } from "./src/utils/storage";

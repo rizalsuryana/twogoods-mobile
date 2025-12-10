@@ -9,21 +9,21 @@ import {
   Alert,
 } from "react-native";
 import React, { useEffect, useState } from "react";
-import Button from "../components/Button";
-import { RegisterProps } from "../types/navigation";
-import { RegisterForm, Role } from "../types/auth";
+import Button from "../../components/Button";
+import { RegisterProps } from "../../types/navigation";
+import { RegisterForm, Role } from "../../types/auth";
 import { useForm } from "react-hook-form";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
-import Input from "../components/Input";
-import InputPassword from "../components/InputPassword";
+import Input from "../../components/Input";
+import InputPassword from "../../components/InputPassword";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { buttonTabsRegister, TabSignUpEnum } from "../types/ui";
-import TabsButton from "../components/TabsButton";
-import { getRegisterErrorMsg } from "../utils/helper";
-import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { setError, setLoading } from "../store/slice/uiSlice";
-import { register } from "../services/auth.service";
-import { setLogin } from "../store/slice/authSlice";
+import { buttonTabsRegister, TabSignUpEnum } from "../../types/ui";
+import TabsButton from "../../components/TabsButton";
+import { getRegisterErrorMsg } from "../../utils/helper";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { setError, setLoading } from "../../store/slice/uiSlice";
+import { register } from "../../services/auth.service";
+import { setLogin } from "../../store/slice/authSlice";
 
 export default function RegisterScreen({ navigation }: RegisterProps) {
   const [selectedTab, setSelectedTab] = useState<TabSignUpEnum>(
@@ -189,7 +189,7 @@ export default function RegisterScreen({ navigation }: RegisterProps) {
                     loading={loading}
                     label="Create an Account"
                     onPress={handleSubmit((data) =>
-                      handleOnSubmit(data, "customer")
+                      handleOnSubmit(data, "CUSTOMER")
                     )}
                     fullWidth={true}
                     className="mt-2 bg-primary-main !rounded-full"
@@ -319,7 +319,7 @@ export default function RegisterScreen({ navigation }: RegisterProps) {
                     loading={loading}
                     label="Create an Account"
                     onPress={handleSubmit((data) =>
-                      handleOnSubmit(data, "merchant")
+                      handleOnSubmit(data, "MERCHANT")
                     )}
                     fullWidth={true}
                     className="mt-2 bg-primary-main !rounded-full"

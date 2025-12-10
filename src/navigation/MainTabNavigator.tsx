@@ -1,13 +1,13 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { MainTabParamList } from "../types/navigation";
-import HomeScreen from "../screens/HomeScreen";
+import HomeScreen from "../screens/home/HomeScreen";
 import { Ionicons } from "@expo/vector-icons";
-import ProfileScreen from "../screens/ProfileScreen";
-import ProductsScreen from "../screens/ProductsScreen";
+import ProfileScreen from "../screens/customer/ProfileScreen";
+import ProductsScreen from "../screens/product/ProductsScreen";
 import BlankScreen from "../screens/BlankScreen";
-import AiRecomScreen from "../screens/AiRecomScreen";
-import WistlistScreen from "../screens/WistlistScreen";
-import TransactionScreen from "../screens/TransactionScreen";
+import AiRecomScreen from "../screens/home/AiRecomScreen";
+import WistlistScreen from "../screens/customer/WistlistScreen";
+import TransactionScreen from "../screens/transaction/TransactionScreen";
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 

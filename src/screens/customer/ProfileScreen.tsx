@@ -1,11 +1,11 @@
 import { View, Text, Pressable, Alert } from "react-native";
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { setLoading } from "../store/slice/uiSlice";
-import { setLogout } from "../store/slice/authSlice";
-import { logout } from "../services/auth.service";
-import Button from "../components/Button";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { setLoading } from "../../store/slice/uiSlice";
+import { setLogout } from "../../store/slice/authSlice";
+import { logout } from "../../services/auth.service";
+import Button from "../../components/Button";
 
 export default function ProfileScreen() {
   const dispatch = useAppDispatch();
@@ -14,7 +14,7 @@ export default function ProfileScreen() {
   const handleLogout = async () => {
     try {
       dispatch(setLoading(true));
-      logout();
+      await logout();
 
       await dispatch(setLogout());
     } catch (error) {

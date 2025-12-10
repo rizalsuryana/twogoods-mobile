@@ -3,7 +3,7 @@ export type LoginForm = {
   password: string;
 };
 
-export type Role = "customer" | "merchant";
+export type Role = "CUSTOMER" | "MERCHANT";
 
 export type RegisterForm = {
   fullName: string;
@@ -16,7 +16,7 @@ export type RegisterForm = {
 
 export type User = {
   userId: string;
-  role: string;
+  role: Role;
   email: string;
   name: string;
   profilePicture: string;
