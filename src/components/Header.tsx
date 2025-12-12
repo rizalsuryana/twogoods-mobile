@@ -4,12 +4,17 @@ import React, { ReactNode } from "react";
 interface HeaderProps {
   children: ReactNode;
   className?: string;
+  height?: string;
 }
 
-export default function Header({ children, className }: HeaderProps) {
+export default function Header({
+  children,
+  className,
+  height = "h-44",
+}: HeaderProps) {
   return (
     <View
-      className="w-full overflow-hidden h-44 bg-slate-400"
+      className={`w-full overflow-hidden bg-slate-400 ${height}`}
       pointerEvents="box-none"
     >
       <View className="w-full h-full" pointerEvents="box-none">

@@ -5,19 +5,26 @@ import {
   ActivityIndicator,
   Animated,
 } from "react-native";
-import React, { ReactNode, useRef } from "react";
+import React, { ComponentType, ReactNode, useRef } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Size } from "../types/utils.type";
+import { IconProps } from "@expo/vector-icons/build/createIconSet";
+
+interface ButtonIcon {
+  lib: ComponentType<IconProps<any>>;
+  name: string;
+  color?: string;
+}
 
 interface PropsButton {
   onPress: () => void;
   buttonId?: string;
   label?: string;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: ButtonIcon;
   className: string;
   size?: Size;
-  leftIcon?: keyof typeof Ionicons.glyphMap;
-  rightIcon?: keyof typeof Ionicons.glyphMap;
+  leftIcon?: ButtonIcon;
+  rightIcon?: ButtonIcon;
   loading?: boolean;
   disabled?: boolean;
   fullWidth?: boolean;
@@ -85,7 +92,11 @@ export default function Button({
           {children}
           {loading && <ActivityIndicator color={"white"} size="small" />}
           {!loading && leftIcon && (
-            <Ionicons name={leftIcon} size={sizeIcon} color="#fff" />
+            <leftIcon.lib
+              name={leftIcon.name}
+              size={sizeIcon}
+              color={leftIcon.color ?? "#fff"}
+            />
           )}
           {label && (
             <Text
@@ -95,11 +106,19 @@ export default function Button({
             </Text>
           )}
           {icon && (
-            <Ionicons name={icon} size={sizeIcon} color={`${colorIcon}`} />
+            <icon.lib
+              name={icon.name}
+              size={sizeIcon}
+              color={icon.color ?? colorIcon}
+            />
           )}
 
           {!loading && rightIcon && (
-            <Ionicons name={rightIcon} size={sizeIcon} color="#fff" />
+            <rightIcon.lib
+              name={rightIcon.name}
+              size={sizeIcon}
+              color={rightIcon.color ?? "#fff"}
+            />
           )}
         </View>
       </Animated.View>

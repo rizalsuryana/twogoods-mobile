@@ -67,9 +67,7 @@ export default function MerchantProductScreen({
     <SafeAreaView className="flex-1">
       <Header className="px-3 py-3">
         <View className="flex-row items-center w-full ">
-          <Pressable
-            onPress={() => navigation.navigate("MainTabs", { screen: "Home" })}
-          >
+          <Pressable onPress={() => navigation.goBack()}>
             <View className="px-3 py-[1px] bg-white rounded-lg">
               <Ionicons
                 name="arrow-back-circle-sharp"
