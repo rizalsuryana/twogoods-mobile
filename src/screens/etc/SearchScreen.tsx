@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { SearchPropsScreen } from "../../types/navigation";
+import { colors } from "../../utils/color-theme";
 
 export default function SearchScreen({ navigation }: SearchPropsScreen) {
   const [valueSearch, setValueSearch] = useState<string>("");
@@ -39,36 +40,40 @@ export default function SearchScreen({ navigation }: SearchPropsScreen) {
 
   return (
     <SafeAreaView className="flex-1">
-      <View className="flex-1">
-        <View>
-          <Header>
-            <View className="flex-row items-center justify-between px-3">
-              <View className="flex-row items-center justify-center w-full h-full px-3 py-1 rounded-full bg-white/70">
-                <Pressable onPress={() => handleOnBack()} className="">
-                  <View className="">
-                    <Ionicons
-                      name="arrow-back-circle-sharp"
-                      color={"#603678"}
-                      size={28}
-                    />
-                  </View>
-                </Pressable>
-                <Text className="flex-1 -ml-10 text-xl font-semibold text-center">
-                  SEARCH
-                </Text>
-              </View>
-            </View>
-            <View className="flex-row items-center px-5 mt-5">
-              <InputBasic
-                ref={inputRef}
-                className="flex-1"
-                name="search"
-                icon="search-outline"
-                placeholder="Find your search item here"
+      <Header className="px-3 py-3">
+        <View className="flex-row items-center w-full ">
+          <Pressable
+            onPress={() => navigation.navigate("MainTabs", { screen: "Home" })}
+          >
+            <View className="px-3 py-[1px] bg-white rounded-lg">
+              <Ionicons
+                name="arrow-back-circle-sharp"
+                color={colors.primaryMain}
+                size={30}
               />
             </View>
-          </Header>
+          </Pressable>
+          <View className="items-center flex-1">
+            <Image
+              source={require("../../../assets/logo.png")}
+              style={{ width: 140 }}
+              className="w-full -ml-16 h-7"
+              resizeMode="contain"
+            />
+          </View>
         </View>
+        <View className="flex-row items-center px-5 mt-14">
+          <InputBasic
+            ref={inputRef}
+            className="flex-1"
+            name="search"
+            icon="search-outline"
+            placeholder="Find your search item here"
+          />
+        </View>
+      </Header>
+      <View className="flex-1">
+        <View></View>
       </View>
     </SafeAreaView>
   );

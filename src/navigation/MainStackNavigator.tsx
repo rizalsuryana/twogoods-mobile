@@ -20,7 +20,10 @@ export default function MainStackNavigator() {
       <Stack.Screen name="ProductDetail" component={ProductDetailScreen} />
       <Stack.Screen name="Cart" component={CartScreen} />
       <Stack.Screen name="Checkout" component={CheckoutScreen} />
-      <Stack.Screen name="MerchantProfile" component={MerchantProductScreen} />
+      <Stack.Screen
+        name="MerchantProductProfile"
+        component={MerchantProductScreen}
+      />
       <Stack.Screen
         options={{ animation: "none" }}
         name="SearchProducts"

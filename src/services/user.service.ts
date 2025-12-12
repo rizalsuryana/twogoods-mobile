@@ -1,7 +1,8 @@
+import { MerchantListAllResponse, MerchantProfile, User } from "../types/users";
 import { api } from "./api";
 
-export async function getMerchants(page = 0, size = 50) {
-  const res = await api.get("/users", { params: { page, size } });
+export async function getAllMerchants(): Promise<MerchantProfile[]> {
+  const res = await api.get("/merchant-profiles/all");
 
   return res.data.data;
 }

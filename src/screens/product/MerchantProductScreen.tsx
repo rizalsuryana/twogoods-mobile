@@ -1,4 +1,11 @@
-import { View, Text, FlatList, Image, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  FlatList,
+  Image,
+  ActivityIndicator,
+  Pressable,
+} from "react-native";
 import React, { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MercProfileProps } from "../../types/navigation";
@@ -13,16 +20,20 @@ import {
   setLoadingMore,
   setRefreshing,
 } from "../../store/slice/uiSlice";
-import { truncate } from "../../utils/helper";
-import Button from "../../components/Button";
+import { getInitialsName, truncate } from "../../utils/helper";
 import Header from "../../components/Header";
+import { Ionicons } from "@expo/vector-icons";
+import { colors } from "../../utils/color-theme";
+import { MerchantProfile } from "../../types/users";
 
 export default function MerchantProductScreen({
   route,
   navigation,
 }: MercProfileProps) {
   const merchantId = route.params?.merchantId;
-
+  const [merchantDetail, setMerchantDetail] = useState<MerchantProfile | null>(
+    null
+  );
   const [products, setProducts] = useState<Product[]>([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -31,77 +42,88 @@ export default function MerchantProductScreen({
     (state: RootState) => state.ui
   );
 
-  const fetcMerchantProducts = async (
-    pageNum: number = 0,
-    isRefresh: boolean = false
-  ) => {
+  const fetcMerchantProducts = async () => {
     try {
-      if (!isRefreshing && !isRefresh && pageNum === 0) {
-        dispatch(setLoading(true));
-      }
+      dispatch(setLoading(true));
 
-      if (isRefresh) {
-        dispatch(setRefreshing(true));
-        dispatch(clearError());
-      }
+      const res = await getProductsByMerchantId(Number(merchantId));
 
-      const res = await getProductsByMerchantId(merchantId!, {
-        page: pageNum,
-        pageSize: 10,
-        sortDir: "desc",
-      });
-
-      if (isRefresh) {
-        setProducts(res.data);
-      } else {
-        setProducts((prev) =>
-          pageNum === 0 ? res.data : [...prev, ...res.data]
-        );
-      }
-      setHasMore(!res.last);
-      setPage(pageNum + 1);
+      setProducts(res.products);
+      setMerchantDetail(res);
+      setHasMore(false);
     } catch (error: any) {
       console.log("error : ", error);
       dispatch(setError("Failed to load product"));
     } finally {
       dispatch(setLoading(false));
-      dispatch(setRefreshing(false));
-    }
-  };
-
-  const loadMore = async () => {
-    if (!hasMore || isLoadingMore || isLoading) return;
-
-    try {
-      dispatch(setLoadingMore(true));
-      await fetcMerchantProducts(page);
-    } catch (error: any) {
-      console.log("Error loading more: ", error);
-      dispatch(setError("Failed to load more products"));
-    } finally {
-      dispatch(setLoadingMore(false));
-    }
-  };
-
-  const onRefresh = async () => {
-    try {
-      dispatch(setRefreshing(true));
-      setPage(0);
-      setHasMore(true);
-      await fetcMerchantProducts(0, true);
-    } finally {
-      dispatch(setRefreshing(false));
     }
   };
 
   useEffect(() => {
-    fetcMerchantProducts(0);
+    fetcMerchantProducts();
   }, [merchantId]);
 
   return (
     <SafeAreaView className="flex-1">
-      <Header>
-        <Text>Ini Header</Text>
+      <Header className="px-3 py-3">
+        <View className="flex-row items-center w-full ">
+          <Pressable
+            onPress={() => navigation.navigate("MainTabs", { screen: "Home" })}
+          >
+            <View className="px-3 py-[1px] bg-white rounded-lg">
+              <Ionicons
+                name="arrow-back-circle-sharp"
+                color={colors.primaryMain}
+                size={30}
+              />
+            </View>
+          </Pressable>
+          <View className="items-center flex-1">
+            <Image
+              source={require("../../../assets/logo.png")}
+              style={{ width: 140 }}
+              className="w-full -ml-16 h-7"
+              resizeMode="contain"
+            />
+          </View>
+        </View>
+        <View className="flex-row gap-3 mt-5">
+          {merchantDetail?.profilePicture !== null ? (
+            <Image
+              className="w-20 h-20 rounded-full"
+              source={{ uri: merchantDetail?.profilePicture }}
+            />
+          ) : (
+            <View className="items-center justify-center w-20 h-20 rounded-full bg-primary-bgmain">
+              <Text className="text-primary-main font-bold !text-3xl">
+                {getInitialsName(merchantDetail.fullName)}
+              </Text>
+            </View>
+          )}
+
+          <View className="justify-center gap-1">
+            <View className="flex-row items-center gap-1">
+              <Ionicons name="storefront" color={"#fff"} size={18} />
+              <Text className="text-2xl font-bold text-white">
+                {merchantDetail?.fullName}
+              </Text>
+            </View>
+            <View className="flex-row items-center gap-1">
+              <Ionicons name="location" color={"red"} size={15} />
+              <Text className="text-sm text-white">
+                {merchantDetail?.location}
+              </Text>
+            </View>
+            <View className="flex-row items-center gap-1">
+              <Ionicons name="star" color={"#FFD700"} size={15} />
+              <Text className="text-sm text-white">
+                {merchantDetail?.rating.toFixed(1)} (
+                {merchantDetail?.totalReviews} review)
+              </Text>
+            </View>
+            <Text></Text>
+          </View>
+        </View>
       </Header>
       <View className="flex-1 px-5 mt-6">
         <View className="flex-row items-center justify-center gap-3">
@@ -119,45 +141,67 @@ export default function MerchantProductScreen({
               marginBottom: 16,
             }}
             renderItem={({ item }) => {
+              const conditionClassText =
+                item.condition !== "USED"
+                  ? "text-green-600"
+                  : "text-yellow-600";
+              const conditionClass =
+                item.condition !== "USED"
+                  ? "bg-green-100/90"
+                  : "bg-yellow-100/90";
               return (
-                <View
-                  className="bg-white h-72 w-52 rounded-xl"
-                  style={{
-                    shadowColor: "#000",
-                    shadowOpacity: 0.08,
-                    shadowRadius: 3,
-                    shadowOffset: { width: 0, height: 1 },
-                    elevation: 1,
-                  }}
+                <Pressable
+                  onPress={() =>
+                    navigation.navigate("ProductDetail", {
+                      productId: item.id,
+                    })
+                  }
                 >
-                  <View className="px-1 pt-1 rounded-t-xl">
-                    <Image
-                      source={
-                        item.images && item.images.length > 0
-                          ? { uri: item.images[0] }
-                          : require("../../../assets/placeholder.jpg")
-                      }
-                      className="w-full h-40 rounded-t-xl"
-                      resizeMode="stretch"
-                    />
-                  </View>
-                  <View className="flex-1 px-5 pb-3 mt-3">
-                    <View className="flex-1">
-                      <Text className="text-sm font-bold text-black">
-                        {truncate(item.name, 10)}
-                      </Text>
-                      <Text className="text-xl font-semibold text-primary-main">
-                        Rp{item.price.toLocaleString("id-ID")}
+                  <View
+                    className="relative bg-white h-60 w-52 rounded-xl"
+                    style={{
+                      shadowColor: "#000",
+                      shadowOpacity: 0.08,
+                      shadowRadius: 3,
+                      shadowOffset: { width: 0, height: 1 },
+                      elevation: 1,
+                    }}
+                  >
+                    <View
+                      className={`${conditionClass} px-2 py-1 absolute z-10 right-0 top-0 rounded-tr-xl rounded-bl-xl`}
+                    >
+                      <Text
+                        className={`text-sm font-semibold ${conditionClassText}`}
+                      >
+                        {item.condition}
                       </Text>
                     </View>
-                    <View className="flex-row items-center gap-1"></View>
+                    <View className="px-1 pt-1 rounded-t-xl">
+                      <Image
+                        source={
+                          item.images && item.images.length > 0
+                            ? { uri: item.images[0] }
+                            : require("../../../assets/placeholder.jpg")
+                        }
+                        className="w-full h-40 rounded-t-xl"
+                        resizeMode="stretch"
+                      />
+                    </View>
+                    <View className="flex-1 px-5 pb-3 mt-3">
+                      <View className="flex-1">
+                        <Text className="text-sm font-bold text-black">
+                          {truncate(item.name, 10)}
+                        </Text>
+                        <Text className="text-xl font-semibold text-primary-main">
+                          Rp{item.price.toLocaleString("id-ID")}
+                        </Text>
+                      </View>
+                      <View className="flex-row items-center gap-1"></View>
+                    </View>
                   </View>
-                </View>
+                </Pressable>
               );
             }}
-            refreshing={isRefreshing}
-            onRefresh={onRefresh}
-            onEndReached={loadMore}
             onEndReachedThreshold={0.5}
             ListFooterComponent={
               isLoadingMore ? (

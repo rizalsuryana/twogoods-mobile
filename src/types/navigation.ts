@@ -19,11 +19,11 @@ export type MainTabParamList = {
 export type MainStackParamList = {
   MainTabs: NavigatorScreenParams<MainTabParamList>;
   Products?: undefined;
-  ProductDetail?: { id: string };
+  ProductDetail?: { productId: number };
   Checkout?: undefined;
   History?: undefined;
   Cart?: undefined;
-  MerchantProfile?: { merchantId: string };
+  MerchantProductProfile?: { merchantId: number };
   SearchProducts?: undefined;
 };
 
@@ -53,7 +53,11 @@ export type SearchPropsScreen = NativeStackScreenProps<
 >;
 export type MercProfileProps = NativeStackScreenProps<
   MainStackParamList,
-  "MerchantProfile"
+  "MerchantProductProfile"
 >;
-// export type ... = NativeStackScreenProps<MainStackParamList, "">;
+
+export type DetailProductProps = NativeStackScreenProps<
+  MainStackParamList,
+  "ProductDetail"
+>;
 // export type ... = NativeStackScreenProps<MainStackParamList, "">;

@@ -1,4 +1,5 @@
 import { Product, ProductResponse, ProductParams } from "../types/products";
+import { MerchantDetailResponse, MerchantProfile } from "../types/users";
 import { api } from "./api";
 
 export async function getProducts(
@@ -13,25 +14,15 @@ export async function getProducts(
   return res.data;
 }
 
-export async function getProductById(id: string): Promise<Product> {
+export async function getProductById(id: number): Promise<Product> {
   const res = await api.get(`/products/${id}`);
-  return res.data;
+  return res.data.data;
 }
 
 export async function getProductsByMerchantId(
-  merchantId: string,
-  params: ProductParams = {}
-): Promise<ProductResponse> {
-  const { page = 0, pageSize = 10, sortDir = "desc" } = params;
+  id: number
+): Promise<MerchantProfile> {
+  const res = await api.get<MerchantDetailResponse>(`/merchant-profiles/${id}`);
 
-  const res = await api.get("/products", {
-    params: {
-      page,
-      size: pageSize,
-      sortDir,
-      merchantId,
-    },
-  });
-
-  return res.data;
+  return res.data.data;
 }

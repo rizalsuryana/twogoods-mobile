@@ -4,6 +4,7 @@ export const truncate = (str: string, length: number) => {
 };
 
 export const getInitialsName = (fullname: string): string => {
+  if (!fullname) return "";
   if (!fullname.trim()) return "";
   const names = fullname.trim().split(" ");
   if (names.length >= 2) {

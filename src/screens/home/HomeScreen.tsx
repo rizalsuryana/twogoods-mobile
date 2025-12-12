@@ -2,21 +2,16 @@ import {
   View,
   Text,
   Image,
-  ImageBackground,
-  TouchableWithoutFeedback,
-  Keyboard,
   FlatList,
-  ScrollView,
   ActivityIndicator,
   Pressable,
 } from "react-native";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import InputBasic from "../../components/InputBasic";
 import Button from "../../components/Button";
-import { CategoryList, CategoryType } from "../../types/utils.type";
-import { HomeProps, MainProps } from "../../types/navigation";
-import { StatusBar } from "expo-status-bar";
+import { CategoryList } from "../../types/utils.type";
+import { HomeProps } from "../../types/navigation";
 import { Product } from "../../types/products";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import {
@@ -27,10 +22,9 @@ import {
   setRefreshing,
 } from "../../store/slice/uiSlice";
 import { getProducts } from "../../services/product.service";
-import { isLoading } from "expo-font";
 import { RootState } from "../../store/store";
 import { getInitialsName, truncate } from "../../utils/helper";
-import { getMerchants } from "../../services/user.service";
+import { getAllMerchants } from "../../services/user.service";
 import { setMerchants } from "../../store/slice/merchantSlice";
 import Header from "../../components/Header";
 
@@ -101,7 +95,7 @@ export default function HomeScreen({ navigation }: HomeProps) {
   const onRefresh = async () => {
     try {
       dispatch(setRefreshing(true));
-      setPage(1);
+      setPage(0);
       setHasMore(true);
       await fetchProducts(0, true);
     } finally {
@@ -111,9 +105,15 @@ export default function HomeScreen({ navigation }: HomeProps) {
 
   useEffect(() => {
     fetchProducts(0);
+
     const loadMerchants = async () => {
-      const usersMerchant = await getMerchants(0, 50);
-      dispatch(setMerchants(usersMerchant));
+      try {
+        const usersMerchant = await getAllMerchants();
+
+        dispatch(setMerchants(usersMerchant));
+      } catch (err) {
+        console.log("error :", err);
+      }
     };
 
     loadMerchants();
@@ -134,13 +134,13 @@ export default function HomeScreen({ navigation }: HomeProps) {
   };
 
   return (
-    <SafeAreaView className="flex-1">
+    <SafeAreaView className="flex-1 bg-primary-bgmain">
       <View className="flex-1">
-        <Header>
+        <Header className="justify-evenly">
           <View className="flex-row items-center justify-between px-3">
-            <View className="self-start h-full px-3 py-1 rounded-full bg-white/70">
+            <View className="self-start h-full px-3 py-1 bg-white rounded-full">
               <Image
-                source={require("../../../assets/logo-2goods-new-color.png")}
+                source={require("../../../assets/logo.png")}
                 style={{ width: 140 }}
                 className="self-start w-full h-8"
                 resizeMode="contain"
@@ -220,72 +220,102 @@ export default function HomeScreen({ navigation }: HomeProps) {
               }}
               renderItem={({ item }) => {
                 const merchant = merchants?.find(
-                  (m) => m.id === item.merchantId && m.role === "MERCHANT"
+                  (m) => m.id === item.merchantId
                 );
 
-                const merchantName = merchant?.fullName;
+                const merchantName = merchant?.fullName ?? "Anonymous Store";
                 const merchantLogo = merchant?.profilePicture;
+                const conditionClassText =
+                  item.condition !== "USED"
+                    ? "text-green-600"
+                    : "text-yellow-600";
+                const conditionClass =
+                  item.condition !== "USED"
+                    ? "bg-green-100/90"
+                    : "bg-yellow-100/90";
 
                 return (
-                  <View
-                    className="bg-white h-72 w-52 rounded-xl"
-                    style={{
-                      shadowColor: "#000",
-                      shadowOpacity: 0.08,
-                      shadowRadius: 3,
-                      shadowOffset: { width: 0, height: 1 },
-                      elevation: 1,
-                    }}
+                  <Pressable
+                    onPress={() =>
+                      navigation.getParent()?.navigate("ProductDetail", {
+                        productId: item.id,
+                      })
+                    }
                   >
-                    <View className="px-1 pt-1 rounded-t-xl">
-                      <Image
-                        source={
-                          item.images && item.images.length > 0
-                            ? { uri: item.images[0] }
-                            : require("../../../assets/placeholder.jpg")
-                        }
-                        className="w-full h-40 rounded-t-xl"
-                        resizeMode="stretch"
-                      />
-                    </View>
-                    <View className="flex-1 px-5 pb-3 mt-3">
-                      <View className="flex-1">
-                        <Text className="text-sm font-bold text-black">
-                          {truncate(item.name, 10)}
-                        </Text>
-                        <Text className="text-xl font-semibold text-primary-main">
-                          Rp{item.price.toLocaleString("id-ID")}
-                        </Text>
-                      </View>
-                      <View className="flex-row items-center gap-1">
-                        <Button
-                          className=" self-start items-center !px-0 !py-0"
-                          onPress={() =>
-                            navigation
-                              .getParent()
-                              ?.navigate("MerchantProfile", {
-                                merchantId: item.merchantId,
-                              })
-                          }
-                          labelColor="text-secondary-textsecondary text-sm"
-                          label={merchantName ?? "Anonymous Store"}
+                    <View
+                      className="relative bg-white h-72 w-52 rounded-xl"
+                      style={{
+                        shadowColor: "#000",
+                        shadowOpacity: 0.08,
+                        shadowRadius: 3,
+                        shadowOffset: { width: 0, height: 1 },
+                        elevation: 1,
+                      }}
+                    >
+                      <View
+                        className={`${conditionClass} px-2 py-1 absolute z-10 right-0 top-0 rounded-tr-xl rounded-bl-xl`}
+                      >
+                        <Text
+                          className={`text-sm font-semibold ${conditionClassText}`}
                         >
-                          {merchantLogo !== null ? (
-                            <Image
-                              className="rounded-full w-7 h-7"
-                              source={{ uri: merchantLogo }}
-                            />
-                          ) : (
-                            <View className="items-center justify-center rounded-full w-7 h-7 bg-primary-main">
-                              <Text className="text-primary-bgmain !text-xs">
-                                {getInitialsName(merchantName!)}
-                              </Text>
-                            </View>
-                          )}
-                        </Button>
+                          {item.condition}
+                        </Text>
+                      </View>
+                      <View className="px-1 pt-1 rounded-t-xl">
+                        <Image
+                          source={
+                            item.images && item.images.length > 0
+                              ? { uri: item.images[0] }
+                              : require("../../../assets/placeholder.jpg")
+                          }
+                          className="w-full h-40 rounded-t-xl"
+                          resizeMode="stretch"
+                        />
+                      </View>
+                      <View className="flex-1 px-5 pb-3 mt-3">
+                        <View className="flex-1 ">
+                          <View className="flex-row items-center justify-between">
+                            <Text className="text-sm font-bold text-black">
+                              {truncate(item.name, 10)}
+                            </Text>
+                            <Text className="self-end text-xs font-semibold text-gray-400">
+                              {merchant?.location}
+                            </Text>
+                          </View>
+                          <Text className="text-xl font-semibold text-primary-main">
+                            Rp{item.price.toLocaleString("id-ID")}
+                          </Text>
+                        </View>
+                        <View className="flex-row items-center gap-1">
+                          <Button
+                            className=" self-start items-center !px-0 !py-0"
+                            onPress={() =>
+                              navigation
+                                .getParent()
+                                ?.navigate("MerchantProductProfile", {
+                                  merchantId: item.merchantId,
+                                })
+                            }
+                            labelColor="text-secondary-textsecondary text-sm"
+                            label={merchantName}
+                          >
+                            {merchantLogo !== null ? (
+                              <Image
+                                className="rounded-full w-7 h-7"
+                                source={{ uri: merchantLogo }}
+                              />
+                            ) : (
+                              <View className="items-center justify-center rounded-full w-7 h-7 bg-primary-main">
+                                <Text className="text-primary-bgmain !text-xs">
+                                  {getInitialsName(merchantName)}
+                                </Text>
+                              </View>
+                            )}
+                          </Button>
+                        </View>
                       </View>
                     </View>
-                  </View>
+                  </Pressable>
                 );
               }}
               refreshing={isRefreshing}
