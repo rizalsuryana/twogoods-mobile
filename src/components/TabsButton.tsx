@@ -65,7 +65,7 @@ export default function TabsButton({
       />
       <View className="flex-row" onLayout={onTabbarLayout}>
         {buttons.map((button, index) => {
-          const color = selectedTab !== index ? "#8000ff" : "#f4f4f4";
+          const color = selectedTab !== index ? "#603678" : "#f4f4f4";
           return (
             <Pressable
               key={index}

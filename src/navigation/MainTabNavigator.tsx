@@ -1,10 +1,13 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { MainTabParamList } from "../types/navigation";
-import HomeScreen from "../screens/HomeScreen";
+import HomeScreen from "../screens/home/HomeScreen";
 import { Ionicons } from "@expo/vector-icons";
-import ProfileScreen from "../screens/ProfileScreen";
-import ProductsScreen from "../screens/ProductsScreen";
+import ProfileScreen from "../screens/customer/ProfileScreen";
+import ProductsScreen from "../screens/product/ProductsScreen";
 import BlankScreen from "../screens/BlankScreen";
+import AiRecomScreen from "../screens/home/AiRecomScreen";
+import WistlistScreen from "../screens/customer/WistlistScreen";
+import TransactionScreen from "../screens/transaction/TransactionScreen";
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -13,7 +16,7 @@ export default function MainTabNavigator() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: "#f59b95",
+        tabBarActiveTintColor: "#603678",
         tabBarInactiveTintColor: "#9ca3af",
         tabBarStyle: { backgroundColor: "white" },
         tabBarIcon: ({ color, size, focused }) => {
@@ -21,12 +24,12 @@ export default function MainTabNavigator() {
 
           if (route.name === "Home") {
             iconName = focused ? "home" : "home-outline";
-          } else if (route.name === "Product") {
-            iconName = focused ? "cube" : "cube-outline";
+          } else if (route.name === "Wistlist") {
+            iconName = focused ? "heart" : "heart-outline";
+          } else if (route.name === "AIGenerate") {
+            iconName = focused ? "terminal" : "terminal-outline";
           } else if (route.name === "Transaction") {
-            iconName = focused ? "card" : "card-outline";
-          } else if (route.name === "History") {
-            iconName = focused ? "time" : "time-outline";
+            iconName = focused ? "newspaper" : "newspaper-outline";
           } else if (route.name === "Profile") {
             iconName = focused ? "person" : "person-outline";
           }
@@ -36,10 +39,10 @@ export default function MainTabNavigator() {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Wistlist" component={WistlistScreen} />
+      <Tab.Screen name="AIGenerate" component={AiRecomScreen} />
+      <Tab.Screen name="Transaction" component={TransactionScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
-      <Tab.Screen name="Product" component={ProductsScreen} />
-      <Tab.Screen name="Transaction" component={BlankScreen} />
-      <Tab.Screen name="History" component={BlankScreen} />
     </Tab.Navigator>
   );
 }

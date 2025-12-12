@@ -1,18 +1,30 @@
+import { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import { NavigatorScreenParams } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 export type RootStackParamList = {
   Login: undefined;
   Register: undefined;
-  MainTabs: NavigatorScreenParams<MainTabParamList>;
+  MainStack: NavigatorScreenParams<MainStackParamList>;
 };
 
 export type MainTabParamList = {
-  Home: { email?: string };
-  Profile: undefined;
-  Product: undefined;
+  Home: undefined;
+  Wistlist: undefined;
+  AIGenerate: undefined;
   Transaction: undefined;
-  History: undefined;
+  Profile: undefined;
+};
+
+export type MainStackParamList = {
+  MainTabs: NavigatorScreenParams<MainTabParamList>;
+  Products?: undefined;
+  ProductDetail?: { productId: number };
+  Checkout?: undefined;
+  History?: undefined;
+  Cart?: undefined;
+  MerchantProductProfile?: { merchantId: number };
+  SearchProducts?: undefined;
 };
 
 export type LoginProps = NativeStackScreenProps<RootStackParamList, "Login">;
@@ -21,4 +33,31 @@ export type RegisterProps = NativeStackScreenProps<
   "Register"
 >;
 
-export type HomeProps = NativeStackScreenProps<MainTabParamList, "Home">;
+export type HomeProps = BottomTabScreenProps<MainTabParamList, "Home">;
+export type WishlistProps = BottomTabScreenProps<MainTabParamList, "Wistlist">;
+export type AIGenerateProps = BottomTabScreenProps<
+  MainTabParamList,
+  "AIGenerate"
+>;
+export type TransactionProps = BottomTabScreenProps<
+  MainTabParamList,
+  "Transaction"
+>;
+export type ProfileProps = BottomTabScreenProps<MainTabParamList, "Profile">;
+
+export type CartProps = NativeStackScreenProps<MainStackParamList, "Cart">;
+export type MainProps = NativeStackScreenProps<MainStackParamList, "MainTabs">;
+export type SearchPropsScreen = NativeStackScreenProps<
+  MainStackParamList,
+  "SearchProducts"
+>;
+export type MercProfileProps = NativeStackScreenProps<
+  MainStackParamList,
+  "MerchantProductProfile"
+>;
+
+export type DetailProductProps = NativeStackScreenProps<
+  MainStackParamList,
+  "ProductDetail"
+>;
+// export type ... = NativeStackScreenProps<MainStackParamList, "">;

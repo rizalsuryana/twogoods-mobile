@@ -5,14 +5,15 @@ import {
   ActivityIndicator,
   Animated,
 } from "react-native";
-import React, { useRef } from "react";
+import React, { ReactNode, useRef } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { Size } from "../types/utils.type";
 
 interface PropsButton {
   onPress: () => void;
   buttonId?: string;
-  label: string;
+  label?: string;
+  icon?: keyof typeof Ionicons.glyphMap;
   className: string;
   size?: Size;
   leftIcon?: keyof typeof Ionicons.glyphMap;
@@ -22,11 +23,15 @@ interface PropsButton {
   fullWidth?: boolean;
   labelColor?: string;
   sizeIcon?: number;
+  labelClass?: string;
+  children?: ReactNode;
+  colorIcon?: string;
 }
 
 export default function Button({
   onPress,
   label,
+  icon,
   buttonId,
   size = "md",
   className,
@@ -37,6 +42,9 @@ export default function Button({
   rightIcon,
   labelColor = "text-white",
   sizeIcon = 18,
+  labelClass,
+  children,
+  colorIcon = "#fff",
 }: PropsButton) {
   const sizeStyles = {
     sm: "py-2 px-3",
@@ -61,7 +69,7 @@ export default function Button({
 
   return (
     <Pressable
-      onPress={() => onPress()}
+      onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       className={`${fullWidth ? "w-full" : ""} rounded-lg`}
@@ -74,12 +82,21 @@ export default function Button({
       ${className}
       ${disabled ? "opacity-50" : ""}`}
         >
+          {children}
           {loading && <ActivityIndicator color={"white"} size="small" />}
           {!loading && leftIcon && (
             <Ionicons name={leftIcon} size={sizeIcon} color="#fff" />
           )}
-
-          <Text className={`font-semibold text-lg ${labelColor}`}>{label}</Text>
+          {label && (
+            <Text
+              className={`font-semibold text-lg ${labelColor} ${labelClass}`}
+            >
+              {label}
+            </Text>
+          )}
+          {icon && (
+            <Ionicons name={icon} size={sizeIcon} color={`${colorIcon}`} />
+          )}
 
           {!loading && rightIcon && (
             <Ionicons name={rightIcon} size={sizeIcon} color="#fff" />

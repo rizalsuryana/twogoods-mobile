@@ -3,23 +3,20 @@ export type LoginForm = {
   password: string;
 };
 
-type Role = "customer" | "merchant";
+export type Role = "CUSTOMER" | "MERCHANT";
 
 export type RegisterForm = {
+  fullName: string;
   email: string;
   password: string;
   confirmPassword: string;
-  location: string;
-  role: string;
-  fullName?: string;
+  location?: string;
   nik?: string;
-  merchantName?: string;
-  birthdate?: string;
 };
 
 export type User = {
   userId: string;
-  role: string;
+  role: Role;
   email: string;
   name: string;
   profilePicture: string;
@@ -27,6 +24,7 @@ export type User = {
 };
 
 export type LoginResponse = {
-  token: string;
-  customer: User;
+  accessToken: string;
+  tokenType: string;
+  user: User;
 };
