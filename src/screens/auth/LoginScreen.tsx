@@ -53,7 +53,7 @@ export default function LoginScreen({ navigation }: LoginProps) {
       const response = await login(data, whoIs);
 
       const { user } = response;
-      dispatch(setLogin(user));
+      dispatch(setLogin({ user }));
     } catch (error: any) {
       const errorMsg = getLoginErrorMsg(error);
 

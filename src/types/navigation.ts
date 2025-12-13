@@ -6,6 +6,15 @@ export type RootStackParamList = {
   Login: undefined;
   Register: undefined;
   MainStack: NavigatorScreenParams<MainStackParamList>;
+  MerchantStack: NavigatorScreenParams<MerchantStackParamList>;
+};
+
+// merchant
+export type MerchantStackParamList = {
+  MerchantHome: undefined;
+  MerchantProducts?: undefined;
+  MerchantOrders?: undefined;
+  MerchantProfile?: undefined;
 };
 
 export type MainTabParamList = {
