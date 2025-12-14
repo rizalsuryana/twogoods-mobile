@@ -1,18 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, ScrollView } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { getMerchantOrders } from "../../services/merchantOrder.service";
 import { TransactionResponse } from "../../types/transaction";
-import Button from "../../components/Button";
 import { clearApiToken } from "../../services/api";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { MerchantStackParamList } from "../../types/navigation";
+import { CommonActions, useNavigation } from "@react-navigation/native";
+import { setLogout } from "../../store/slice/authSlice";
+import { useAppDispatch } from "../../store/hooks";
 
-type Props = NativeStackScreenProps<
-  MerchantStackParamList,
-  "MerchantDashboard"
->;
-
-export default function MerchantDashboardScreen({ navigation }: Props) {
+export default function MerchantDashboardScreen() {
+  const navigation = useNavigation();
+  const dispatch = useAppDispatch();
   const [orders, setOrders] = useState<TransactionResponse[]>([]);
 
   useEffect(() => {
@@ -20,8 +18,12 @@ export default function MerchantDashboardScreen({ navigation }: Props) {
   }, []);
 
   const loadOrders = async () => {
-    const data = await getMerchantOrders();
-    setOrders(data);
+    try {
+      const data = await getMerchantOrders();
+      setOrders(data);
+    } catch (err) {
+      console.log("Error loading orders:", err);
+    }
   };
 
   const pending = orders.filter((o) => o.status === "PENDING");
@@ -29,71 +31,141 @@ export default function MerchantDashboardScreen({ navigation }: Props) {
     ["PAID", "SHIPPED"].includes(o.status)
   );
   const completed = orders.filter((o) => o.status === "COMPLETED");
-  const recent = orders.slice(0, 3);
+  const recent = orders.slice(0, 5);
 
   const handleLogout = async () => {
     await clearApiToken();
-    navigation.replace("Login");
+    dispatch(setLogout());
+
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: "Login" }],
+      })
+    );
   };
 
   return (
-    <ScrollView className="flex-1 bg-white p-5">
-      <Text className="text-2xl font-bold mb-4">Dashboard Merchant</Text>
+    <ScrollView className="flex-1 bg-primary-bgmain px-5 pt-5">
+      {/* Header */}
+      <View className="flex-row items-center mb-6">
+        <Ionicons name="storefront-outline" size={28} color="#6C63FF" />
+        <Text className="text-3xl font-bold text-primary-main ml-2">
+          Dashboard
+        </Text>
+      </View>
 
+      {/* Status Summary */}
       <View className="flex-row justify-between mb-6">
-        <View className="items-center">
-          <Text className="text-3xl font-bold">{pending.length}</Text>
-          <Text>Pesanan Masuk</Text>
+        {/* Pending */}
+        <View className="flex-1 mx-1 bg-white rounded-2xl p-5 items-center shadow-sm">
+          <Ionicons name="time-outline" size={26} color="#6C63FF" />
+          <Text className="text-secondary-textsecondary text-xs mt-1">
+            Incoming
+          </Text>
+          <Text className="text-3xl font-bold text-primary-main mt-1">
+            {pending.length}
+          </Text>
         </View>
 
-        <View className="items-center">
-          <Text className="text-3xl font-bold">{processing.length}</Text>
-          <Text>Dalam Proses</Text>
+        {/* Processing */}
+        <View className="flex-1 mx-1 bg-white rounded-2xl p-5 items-center shadow-sm">
+          <Ionicons name="cube-outline" size={26} color="#FACC15" />
+          <Text className="text-secondary-textsecondary text-xs mt-1">
+            In Progress
+          </Text>
+          <Text className="text-3xl font-bold text-yellow-500 mt-1">
+            {processing.length}
+          </Text>
         </View>
 
-        <View className="items-center">
-          <Text className="text-3xl font-bold">{completed.length}</Text>
-          <Text>Selesai</Text>
+        {/* Completed */}
+        <View className="flex-1 mx-1 bg-white rounded-2xl p-5 items-center shadow-sm">
+          <Ionicons name="checkmark-done-outline" size={26} color="#22C55E" />
+          <Text className="text-secondary-textsecondary text-xs mt-1">
+            Completed
+          </Text>
+          <Text className="text-3xl font-bold text-green-600 mt-1">
+            {completed.length}
+          </Text>
         </View>
       </View>
 
-      <Text className="text-xl font-bold mb-3">Pesanan Terbaru</Text>
+      {/* Recent Orders */}
+      <Text className="text-xl font-bold text-primary-main mb-3">
+        Recent Orders
+      </Text>
 
       {recent.map((item) => (
-        <View
+        <TouchableOpacity
           key={item.id}
-          className="p-4 mb-3 border border-gray-300 rounded-lg"
+          onPress={() => navigation.navigate("OrderDetail", { id: item.id })}
+          className="bg-white rounded-2xl p-5 mb-3 shadow-sm"
         >
-          <Text className="font-bold text-lg">
-            {item.items[0]?.productName}
+          <View className="flex-row justify-between">
+            <Text className="text-lg font-bold text-primary-main">
+              {item.items[0]?.productName}
+            </Text>
+
+            <Text
+              className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                item.status === "COMPLETED"
+                  ? "bg-green-100 text-green-700"
+                  : item.status === "PENDING"
+                  ? "bg-gray-100 text-gray-700"
+                  : "bg-yellow-100 text-yellow-700"
+              }`}
+            >
+              {item.status}
+            </Text>
+          </View>
+
+          <Text className="text-primary-main font-semibold mt-1">
+            Rp{item.totalPrice.toLocaleString("id-ID")}
           </Text>
-          <Text>Rp{item.totalPrice.toLocaleString("id-ID")}</Text>
-          <Text>Status: {item.status}</Text>
-          <Text>Tanggal: {item.createdAt}</Text>
-        </View>
+
+          <Text className="text-secondary-textsecondary text-xs mt-1">
+            {new Date(item.createdAt).toLocaleString("id-ID")}
+          </Text>
+        </TouchableOpacity>
       ))}
 
-      <View className="mt-6">
-        <Text className="text-xl font-bold mb-3">Aksi Cepat</Text>
+      {/* Quick Actions */}
+      <View className="mt-6 mb-10">
+        <Text className="text-xl font-bold text-primary-main mb-3">
+          Quick Actions
+        </Text>
 
-        <View className="gap-3">
-          <Button
-            label="Edit Profile"
-            onPress={() => navigation.navigate("EditMerchantProfile")}
-            className={""}
-          />
+        <View className="flex-row justify-between">
+          <TouchableOpacity
+            onPress={() => navigation.navigate("ProductList")}
+            className="flex-1 bg-white rounded-xl p-4 items-center mx-1 shadow-sm"
+          >
+            <Ionicons name="cube-outline" size={26} color="#6C63FF" />
+            <Text className="text-primary-main mt-1 text-sm font-semibold">
+              Products
+            </Text>
+          </TouchableOpacity>
 
-          <Button
-            label="Upload KTP"
-            onPress={() => navigation.navigate("UploadKTP")}
-            className={""}
-          />
+          <TouchableOpacity
+            onPress={() => navigation.navigate("Profile")}
+            className="flex-1 bg-white rounded-xl p-4 items-center mx-1 shadow-sm"
+          >
+            <Ionicons name="person-outline" size={26} color="#6C63FF" />
+            <Text className="text-primary-main mt-1 text-sm font-semibold">
+              Profile
+            </Text>
+          </TouchableOpacity>
 
-          <Button
-            label="Logout"
+          <TouchableOpacity
             onPress={handleLogout}
-            className="bg-red-500"
-          />
+            className="flex-1 bg-red-500 rounded-xl p-4 items-center mx-1 shadow-sm"
+          >
+            <Ionicons name="log-out-outline" size={26} color="white" />
+            <Text className="text-white mt-1 text-sm font-semibold">
+              Logout
+            </Text>
+          </TouchableOpacity>
         </View>
       </View>
     </ScrollView>

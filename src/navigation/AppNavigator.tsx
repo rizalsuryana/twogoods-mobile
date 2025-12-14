@@ -16,19 +16,17 @@ export default function AppNavigator() {
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      {isLogin ? (
-        role === "merchant" ? (
-          <Stack.Screen name="MerchantStack" component={MerchantStackNavigator} />
-        ) : (
-          <Stack.Screen name="MainStack" component={MainStackNavigator} />
-        )
-      ) : (
-        <>
-          <Stack.Screen name="Login" component={LoginScreen} />
-          <Stack.Screen name="Register" component={RegisterScreen} />
-        </>
-      )}
+      {/* Auth */}
+      <Stack.Screen name="Login" component={LoginScreen} />
+      <Stack.Screen name="Register" component={RegisterScreen} />
+
+      {/* Customer */}
+      <Stack.Screen name="MainStack" component={MainStackNavigator} />
+
+      {/* Merchant */}
+      <Stack.Screen name="MerchantStack" component={MerchantStackNavigator} />
     </Stack.Navigator>
   );
 }
+
 

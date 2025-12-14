@@ -5,17 +5,21 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 export type RootStackParamList = {
   Login: undefined;
   Register: undefined;
-  MainStack: NavigatorScreenParams<MainStackParamList>;
-  MerchantStack: NavigatorScreenParams<MerchantStackParamList>;
+  // MainStack: NavigatorScreenParams<MainStackParamList>;
+  // MerchantStack: NavigatorScreenParams<MerchantStackParamList>;
+  MainStack: undefined;
+MerchantStack: undefined;
+
 };
 
 export type MerchantStackParamList = {
   MerchantDashboard: undefined;
-  MerchantProducts?: undefined;
-  MerchantOrders?: undefined;
-  MerchantProfile?: undefined;
-  EditMerchantProfile?: undefined;
-  UploadKTP?: undefined;
+  ProductList: undefined;
+  AddProduct: undefined;
+  EditProduct: { id: number };
+  OrderDetail: { id: number };
+  Profile: undefined;
+  Login: undefined;
 };
 
 export type MainTabParamList = {
