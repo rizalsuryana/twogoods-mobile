@@ -132,7 +132,7 @@ export default function MerchantDashboardScreen() {
         </TouchableOpacity>
       ))}
 
-      {/* Quick Actions */}
+      {/* Quick Actions
       <View className="mt-6 mb-10">
         <Text className="text-xl font-bold text-primary-main mb-3">
           Quick Actions
@@ -169,7 +169,7 @@ export default function MerchantDashboardScreen() {
             </Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </View> */}
     </ScrollView>
   );
 }
