@@ -8,8 +8,7 @@ import { Alert } from "react-native";
 
 export const api = axios.create({
   baseURL:
-    API_BASE_URL ||
-    "https://nutant-pottiest-karie.ngrok-free.dev/api/v1/products",
+    API_BASE_URL || "https://nutant-pottiest-karie.ngrok-free.dev/api/v1",
   headers: {
     "Content-Type": "application/json",
   },

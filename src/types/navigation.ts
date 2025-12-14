@@ -9,12 +9,13 @@ export type RootStackParamList = {
   MerchantStack: NavigatorScreenParams<MerchantStackParamList>;
 };
 
-// merchant
 export type MerchantStackParamList = {
-  MerchantHome: undefined;
+  MerchantDashboard: undefined;
   MerchantProducts?: undefined;
   MerchantOrders?: undefined;
   MerchantProfile?: undefined;
+  EditMerchantProfile?: undefined;
+  UploadKTP?: undefined;
 };
 
 export type MainTabParamList = {
@@ -69,4 +70,3 @@ export type DetailProductProps = NativeStackScreenProps<
   MainStackParamList,
   "ProductDetail"
 >;
-// export type ... = NativeStackScreenProps<MainStackParamList, "">;
