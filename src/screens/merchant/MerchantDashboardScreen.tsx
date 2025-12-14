@@ -9,7 +9,9 @@ import { setLogout } from "../../store/slice/authSlice";
 import { useAppDispatch } from "../../store/hooks";
 
 export default function MerchantDashboardScreen() {
-  const navigation = useNavigation();
+  // const navigation = useNavigation();
+  const navigation: any = useNavigation();
+
   const dispatch = useAppDispatch();
   const [orders, setOrders] = useState<TransactionResponse[]>([]);
 
