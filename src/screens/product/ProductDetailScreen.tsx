@@ -19,7 +19,7 @@ import {
 } from "@expo/vector-icons";
 import { Dimensions } from "react-native";
 import { colors } from "../../utils/color-theme";
-import { Product } from "../../types/products";
+import { Product, ProductImage } from "../../types/products";
 import Loading from "../../components/Loading";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { setError, setLoading } from "../../store/slice/uiSlice";
@@ -27,136 +27,6 @@ import { getProductById } from "../../services/product.service";
 import Button from "../../components/Button";
 import { MerchantProfile } from "../../types/users";
 import { getInitialsName } from "../../utils/helper";
-// import { productSeeder } from "../../seeder/Product";
-
-const productSeeder: Product[] = [
-  {
-    id: 11,
-    merchantId: 10,
-    name: "Kaos Polos Hitam",
-    description: "Kaos polos berkualitas, bahan katun premium.",
-    price: 75000,
-    categories: ["Adult", "Male", "Shirt"],
-    color: "Black",
-    condition: "NEW",
-    images: [
-      "https://picsum.photos/id/1004/800/600",
-      "https://picsum.photos/id/1005/800/600",
-      "https://picsum.photos/id/1011/800/600",
-      "https://picsum.photos/id/1012/800/600",
-      "https://picsum.photos/id/1013/800/600",
-    ],
-    available: true,
-  },
-  {
-    id: 12,
-    merchantId: 11,
-    name: "Celana Jeans Biru",
-    description: "Celana jeans nyaman untuk dipakai sehari-hari.",
-    price: 120000,
-    categories: ["Adult", "Male", "Pants"],
-    color: "Blue",
-    condition: "USED",
-    images: [
-      "https://picsum.photos/id/1004/800/600",
-      "https://picsum.photos/id/1005/800/600",
-      "https://picsum.photos/id/1011/800/600",
-      "https://picsum.photos/id/1012/800/600",
-      "https://picsum.photos/id/1013/800/600",
-    ],
-    available: true,
-  },
-  {
-    id: 13,
-    merchantId: 12,
-    name: "Aksesoris Kalung",
-    description: "Kalung modis cocok untuk semua usia.",
-    price: 50000,
-    categories: ["Adult", "Female", "Accessory"],
-    color: "Silver",
-    condition: "NEW",
-    images: [
-      "https://picsum.photos/id/1004/800/600",
-      "https://picsum.photos/id/1005/800/600",
-      "https://picsum.photos/id/1011/800/600",
-      "https://picsum.photos/id/1012/800/600",
-      "https://picsum.photos/id/1013/800/600",
-    ],
-    available: true,
-  },
-  {
-    id: 14,
-    merchantId: 12,
-    name: "Aksesoris Kalung",
-    description: "Kalung modis cocok untuk semua usia.",
-    price: 50000,
-    categories: ["Adult", "Female", "Accessory"],
-    color: "Silver",
-    condition: "NEW",
-    images: [
-      "https://picsum.photos/id/1004/800/600",
-      "https://picsum.photos/id/1005/800/600",
-      "https://picsum.photos/id/1011/800/600",
-      "https://picsum.photos/id/1012/800/600",
-      "https://picsum.photos/id/1013/800/600",
-    ],
-    available: true,
-  },
-  {
-    id: 15,
-    merchantId: 12,
-    name: "Aksesoris Kalung",
-    description: "Kalung modis cocok untuk semua usia.",
-    price: 50000,
-    categories: ["Adult", "Female", "Accessory"],
-    color: "Silver",
-    condition: "NEW",
-    images: [
-      "https://picsum.photos/id/1004/800/600",
-      "https://picsum.photos/id/1005/800/600",
-      "https://picsum.photos/id/1011/800/600",
-      "https://picsum.photos/id/1012/800/600",
-      "https://picsum.photos/id/1013/800/600",
-    ],
-    available: true,
-  },
-  {
-    id: 16,
-    merchantId: 12,
-    name: "Aksesoris Kalung",
-    description: "Kalung modis cocok untuk semua usia.",
-    price: 50000,
-    categories: ["Adult", "Female", "Accessory"],
-    color: "Silver",
-    condition: "NEW",
-    images: [
-      "https://picsum.photos/id/1004/800/600",
-      "https://picsum.photos/id/1005/800/600",
-      "https://picsum.photos/id/1011/800/600",
-      "https://picsum.photos/id/1012/800/600",
-      "https://picsum.photos/id/1013/800/600",
-    ],
-    available: true,
-  },
-  {
-    id: 17,
-    merchantId: 12,
-    name: "Aksesoris Kalung",
-    description: "Kalung modis cocok untuk semua usia.",
-    price: 50000,
-    categories: ["Adult", "Female", "Accessory"],
-    color: "Silver",
-    condition: "NEW",
-    images: [
-      "https://picsum.photos/id/1004/800/600",
-      "https://picsum.photos/id/1005/800/600",
-      "https://picsum.photos/id/1011/800/600",
-      "https://picsum.photos/id/1012/800/600",
-      "https://picsum.photos/id/1013/800/600",
-    ],
-    available: true,
-  },
-];
 
 type ViewableItemsChangedParams = {
   viewableItems: ViewToken[];
@@ -236,7 +106,7 @@ export default function ProductDetailScreen({
 
   const images =
     product.images.length > 0
-      ? product.images.map((url) => ({ uri: url }))
+      ? product.images.map((url) => ({ uri: url.imageUrl }))
       : [require("../../../assets/placeholder.jpg")];
 
   return (

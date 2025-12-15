@@ -28,9 +28,10 @@ import { getAllMerchants } from "../../services/user.service";
 import { setMerchants } from "../../store/slice/merchantSlice";
 import Header from "../../components/Header";
 import { Ionicons } from "@expo/vector-icons";
+import { getCart } from "../../services/cart.service";
+import { setCart } from "../../store/slice/cartSlice";
 
 export default function HomeScreen({ navigation }: HomeProps) {
-  const [bageCart, setBageCart] = useState<number>(99);
   const [products, setProducts] = useState<Product[]>([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -39,6 +40,7 @@ export default function HomeScreen({ navigation }: HomeProps) {
     (state: RootState) => state.ui
   );
 
+  const badgeCount = useAppSelector((state) => state.cart.totalItems);
   const merchants = useAppSelector((state) => state.merchant.listMerchant);
 
   const fetchProducts = async (
@@ -70,6 +72,7 @@ export default function HomeScreen({ navigation }: HomeProps) {
 
       setHasMore(!res.last);
       setPage(pageNum + 1);
+      console.log(products);
     } catch (error: any) {
       console.log("Error : ", error);
       dispatch(setError("Failed to load products"));
@@ -104,8 +107,26 @@ export default function HomeScreen({ navigation }: HomeProps) {
     }
   };
 
+  const loadCart = async () => {
+    try {
+      if (!isRefreshing) {
+        dispatch(setLoading(true));
+      }
+
+      const res = await getCart();
+      dispatch(setCart(res));
+    } catch (error: any) {
+      console.log("erros : ", error);
+      dispatch(setError("Failed to load cart"));
+    } finally {
+      dispatch(setLoading(false));
+      dispatch(setRefreshing(false));
+    }
+  };
+
   useEffect(() => {
     fetchProducts(0);
+    loadCart();
 
     const loadMerchants = async () => {
       try {
@@ -157,9 +178,10 @@ export default function HomeScreen({ navigation }: HomeProps) {
                 sizeIcon={28}
                 onPress={handleOnCart}
               />
+              {badgeCount === 0 ? null : badgeCount}
               <View className="absolute items-center justify-center px-1 bg-red-500 rounded-full -right-3 -top-1">
                 <Text className="text-sm font-semibold text-white">
-                  {bageCart}
+                  {badgeCount}
                 </Text>
               </View>
             </View>
@@ -273,8 +295,8 @@ export default function HomeScreen({ navigation }: HomeProps) {
                       <View className="px-1 pt-1 rounded-t-xl">
                         <Image
                           source={
-                            item.images && item.images.length > 0
-                              ? { uri: item.images[0] }
+                            item.images.length > 0 && item.images[0].imageUrl
+                              ? { uri: item.images[0].imageUrl }
                               : require("../../../assets/placeholder.jpg")
                           }
                           className="w-full h-40 rounded-t-xl"

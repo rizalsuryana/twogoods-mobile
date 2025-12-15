@@ -177,8 +177,8 @@ export default function MerchantProductScreen({
                     <View className="px-1 pt-1 rounded-t-xl">
                       <Image
                         source={
-                          item.images && item.images.length > 0
-                            ? { uri: item.images[0] }
+                          item.images[0].imageUrl && item.images.length > 0
+                            ? { uri: item.images[0].imageUrl }
                             : require("../../../assets/placeholder.jpg")
                         }
                         className="w-full h-40 rounded-t-xl"

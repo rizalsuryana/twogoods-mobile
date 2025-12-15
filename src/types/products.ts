@@ -9,8 +9,13 @@ export type Product = {
   categories: CategoryType[];
   color: string;
   condition: ConditionType;
-  images: string[];
+  images: ProductImage[];
   available: boolean;
+};
+
+export type ProductImage = {
+  id: number;
+  imageUrl: string;
 };
 
 export type ProductResponse = {
