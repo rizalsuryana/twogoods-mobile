@@ -5,7 +5,21 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 export type RootStackParamList = {
   Login: undefined;
   Register: undefined;
-  MainStack: NavigatorScreenParams<MainStackParamList>;
+  // MainStack: NavigatorScreenParams<MainStackParamList>;
+  // MerchantStack: NavigatorScreenParams<MerchantStackParamList>;
+  MainStack: undefined;
+MerchantStack: undefined;
+
+};
+
+export type MerchantStackParamList = {
+  MerchantDashboard: undefined;
+  ProductList: undefined;
+  AddProduct: undefined;
+  EditProduct: { id: number };
+  OrderDetail: { id: number };
+  Profile: undefined;
+  Login: undefined;
 };
 
 export type MainTabParamList = {
@@ -60,4 +74,3 @@ export type DetailProductProps = NativeStackScreenProps<
   MainStackParamList,
   "ProductDetail"
 >;
-// export type ... = NativeStackScreenProps<MainStackParamList, "">;

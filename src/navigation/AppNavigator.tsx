@@ -6,23 +6,27 @@ import MainTabNavigator from "./MainTabNavigator";
 import { useAppSelector } from "../store/hooks";
 import { RootState } from "../store/store";
 import MainStackNavigator from "./MainStackNavigator";
+import React from "react";
+import MerchantStackNavigator from "./MerchantStackNavigator";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function AppNavigator() {
-  const isLogin = useAppSelector((state: RootState) => state.auth.isLogin);
+  const { isLogin, role } = useAppSelector((state: RootState) => state.auth);
+
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      {isLogin ? (
-        <>
-          <Stack.Screen name="MainStack" component={MainStackNavigator} />
-        </>
-      ) : (
-        <>
-          <Stack.Screen name="Login" component={LoginScreen} />
-          <Stack.Screen name="Register" component={RegisterScreen} />
-        </>
-      )}
+      {/* Auth */}
+      <Stack.Screen name="Login" component={LoginScreen} />
+      <Stack.Screen name="Register" component={RegisterScreen} />
+
+      {/* Customer */}
+      <Stack.Screen name="MainStack" component={MainStackNavigator} />
+
+      {/* Merchant */}
+      <Stack.Screen name="MerchantStack" component={MerchantStackNavigator} />
     </Stack.Navigator>
   );
 }
+
+

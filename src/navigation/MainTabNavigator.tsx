@@ -8,6 +8,7 @@ import BlankScreen from "../screens/BlankScreen";
 import AiRecomScreen from "../screens/home/AiRecomScreen";
 import WistlistScreen from "../screens/customer/WistlistScreen";
 import TransactionScreen from "../screens/transaction/TransactionScreen";
+import React from "react";
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 

@@ -4,11 +4,13 @@ import { User } from "../../types/auth";
 interface AuthState {
   isLogin: boolean;
   user: User | null;
+  role: "customer" | "merchant" | null;
 }
 
 const initialState: AuthState = {
   isLogin: false,
   user: null,
+  role: null,
 };
 
 const authSlice = createSlice({
@@ -18,10 +20,12 @@ const authSlice = createSlice({
     setLogin(state, action: PayloadAction<any>) {
       state.isLogin = true;
       state.user = action.payload.user;
+      state.role = action.payload.user.role;
     },
     setLogout(state) {
       state.isLogin = false;
       state.user = null;
+      state.role = null;
     },
   },
 });

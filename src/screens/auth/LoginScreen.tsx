@@ -6,7 +6,7 @@ import {
   Alert,
   Image,
 } from "react-native";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import Input from "../../components/Input";
 import { LoginForm } from "../../types/auth";
@@ -27,6 +27,8 @@ import { Ionicons } from "@expo/vector-icons";
 export default function LoginScreen({ navigation }: LoginProps) {
   const dispatch = useAppDispatch();
   const loading = useAppSelector((state) => state.ui.isLoading);
+  const { isLogin, role } = useAppSelector((state) => state.auth);
+
   const [selectedTab, setSelectedTab] = useState<TabSignUpEnum>(
     TabSignUpEnum.Customer
   );
@@ -44,6 +46,17 @@ export default function LoginScreen({ navigation }: LoginProps) {
     },
   });
 
+  // Redirect user after login based on role
+  useEffect(() => {
+    if (isLogin) {
+      if (role === "merchant") {
+        navigation.replace("MerchantStack", undefined);
+      } else {
+        navigation.replace("MainStack", undefined);
+      }
+    }
+  }, [isLogin, role]);
+
   const handleOnSubmit = async (
     data: LoginForm,
     whoIs: "customer" | "merchant"
@@ -53,12 +66,11 @@ export default function LoginScreen({ navigation }: LoginProps) {
       const response = await login(data, whoIs);
 
       const { user } = response;
-      dispatch(setLogin(user));
+      dispatch(setLogin({ user }));
     } catch (error: any) {
       const errorMsg = getLoginErrorMsg(error);
-
       dispatch(setError(errorMsg));
-      Alert.alert("Login Failed.", errorMsg);
+      Alert.alert("Login Failed", errorMsg);
     } finally {
       dispatch(setLoading(false));
     }
@@ -70,23 +82,25 @@ export default function LoginScreen({ navigation }: LoginProps) {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
-      <TouchableWithoutFeedback className="" onPress={Keyboard.dismiss}>
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <KeyboardAwareScrollView
           enableOnAndroid={true}
           keyboardShouldPersistTaps="handled"
           extraScrollHeight={120}
           contentContainerStyle={{ padding: 20 }}
         >
-          <View className="flex-1 p-10 ">
+          <View className="flex-1 p-10">
+            {/* Title */}
             <View>
               <Text className="text-4xl font-openBold text-primary-textprimary">
                 Login to your account
               </Text>
               <Text className="mt-2 text-base text-secondary-textsecondary">
-                It's greet to see you again
+                It's great to see you again
               </Text>
             </View>
 
+            {/* Tabs + Form */}
             <View className="pb-10 mt-10">
               <TabsButton
                 buttons={buttonTabsRegister}
@@ -94,17 +108,19 @@ export default function LoginScreen({ navigation }: LoginProps) {
                 setSelectedTab={setSelectedTab}
                 resetForm={handleResetForm}
               />
+
               {selectedTab === TabSignUpEnum.Customer ? (
-                <View className="">
+                // Customer Login
+                <View>
                   <View className="items-center">
                     <Image
                       source={require("../../../assets/login-customer.png")}
                       style={{ width: 200, height: 200 }}
                       resizeMode="contain"
-                      className=""
                     />
                   </View>
-                  <View className="flex-col gap-5 ">
+
+                  <View className="flex-col gap-5">
                     <Input<LoginForm>
                       name="email"
                       label="Email"
@@ -121,21 +137,21 @@ export default function LoginScreen({ navigation }: LoginProps) {
                       errors={errors}
                       clearErrors={clearErrors}
                     />
+
                     <InputPassword<LoginForm>
                       name="password"
                       label="Password"
                       placeholder="Enter your password"
                       icon="lock-closed-outline"
                       control={control}
-                      rules={{
-                        required: "Password is required",
-                      }}
+                      rules={{ required: "Password is required" }}
                       errors={errors}
                       clearErrors={clearErrors}
                       onSubmitEditing={handleSubmit((data) =>
                         handleOnSubmit(data, "customer")
                       )}
                     />
+
                     <Button
                       loading={loading}
                       label="Login"
@@ -152,7 +168,8 @@ export default function LoginScreen({ navigation }: LoginProps) {
                   </View>
                 </View>
               ) : (
-                <View className="">
+                // Merchant Login
+                <View>
                   <View className="items-center my-3 mb-10">
                     <Image
                       source={require("../../../assets/login-merchant.png")}
@@ -161,7 +178,8 @@ export default function LoginScreen({ navigation }: LoginProps) {
                       className="rounded-tl-[3rem] rounded-br-[3rem] bg-slate-400"
                     />
                   </View>
-                  <View className="flex-col gap-5 ">
+
+                  <View className="flex-col gap-5">
                     <Input<LoginForm>
                       name="email"
                       label="Merchant Email"
@@ -178,22 +196,23 @@ export default function LoginScreen({ navigation }: LoginProps) {
                       errors={errors}
                       clearErrors={clearErrors}
                     />
+
                     <InputPassword<LoginForm>
                       name="password"
                       label="Password"
                       placeholder="Enter your password"
                       icon="lock-closed-outline"
                       control={control}
+                      rules={{ required: "Password is required" }}
+                      errors={errors}
+                      clearErrors={clearErrors}
                       onSubmitEditing={handleSubmit((data) =>
                         handleOnSubmit(data, "merchant")
                       )}
-                      rules={{
-                        required: "Password is required",
-                      }}
-                      errors={errors}
-                      clearErrors={clearErrors}
                     />
+
                     <Button
+                      loading={loading}
                       label="Login"
                       onPress={handleSubmit((data) =>
                         handleOnSubmit(data, "merchant")
@@ -210,16 +229,17 @@ export default function LoginScreen({ navigation }: LoginProps) {
               )}
             </View>
 
-            <View className="items-center justify-end flex-1 ">
-              <View className="flex-row items-center ">
+            {/* Footer */}
+            <View className="items-center justify-end flex-1">
+              <View className="flex-row items-center">
                 <Text className="text-lg text-secondary-textsecondary">
-                  Don't have an account ?
+                  Don't have an account?
                 </Text>
                 <Button
                   label="Let's Join"
-                  className=""
                   labelColor="text-primary-main"
                   onPress={() => navigation.navigate("Register")}
+                  className={""}
                 />
               </View>
             </View>
