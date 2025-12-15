@@ -1,11 +1,12 @@
 import { View, Text } from "react-native";
 import React from "react";
 import { CartProps } from "../../types/navigation";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function CartScreen() {
   return (
-    <View>
+    <SafeAreaView>
       <Text>CartScreen</Text>
-    </View>
+    </SafeAreaView>
   );
 }

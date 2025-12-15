@@ -40,19 +40,3 @@ export interface Paging {
   hasNext: boolean;
   hasPrevious: boolean;
 }
-
-export interface MerchantListAllResponse {
-  status: {
-    code: number;
-    description: string;
-  };
-  data: MerchantProfile[];
-}
-
-export interface MerchantDetailResponse {
-  status: {
-    code: number;
-    description: string;
-  };
-  data: MerchantProfile;
-}

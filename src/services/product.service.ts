@@ -1,5 +1,6 @@
+import { ApiResponse } from "../types/global.response.types";
 import { Product, ProductResponse, ProductParams } from "../types/products";
-import { MerchantDetailResponse, MerchantProfile } from "../types/users";
+import { MerchantProfile } from "../types/users";
 import { api } from "./api";
 
 export async function getProducts(
@@ -22,7 +23,9 @@ export async function getProductById(id: number): Promise<Product> {
 export async function getProductsByMerchantId(
   id: number
 ): Promise<MerchantProfile> {
-  const res = await api.get<MerchantDetailResponse>(`/merchant-profiles/${id}`);
+  const res = await api.get<ApiResponse<MerchantProfile>>(
+    `/merchant-profiles/${id}`
+  );
 
   return res.data.data;
 }

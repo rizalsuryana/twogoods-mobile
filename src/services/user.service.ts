@@ -1,4 +1,4 @@
-import { MerchantListAllResponse, MerchantProfile, User } from "../types/users";
+import { MerchantProfile } from "../types/users";
 import { api } from "./api";
 
 export async function getAllMerchants(): Promise<MerchantProfile[]> {

@@ -47,7 +47,6 @@ export default function RegisterScreen({ navigation }: RegisterProps) {
       email: "",
       password: "",
       location: "",
-      nik: "",
     },
   });
 
@@ -207,27 +206,6 @@ export default function RegisterScreen({ navigation }: RegisterProps) {
                       elevation: 2,
                     }}
                   >
-                    <Input<RegisterForm>
-                      name="nik"
-                      label="Identity Number (KTP/SIM)"
-                      placeholder="Enter your Identiti Number"
-                      icon="person"
-                      typeInput="numeric"
-                      control={control}
-                      rules={{
-                        required: "ID is required",
-                        minLength: {
-                          value: 10,
-                          message: "Input your full id number",
-                        },
-                        pattern: {
-                          value: /^\d+$/,
-                          message: "input must be number",
-                        },
-                      }}
-                      errors={errors}
-                      clearErrors={clearErrors}
-                    />
                     <Input<RegisterForm>
                       name="fullName"
                       label="Merchant Name"
