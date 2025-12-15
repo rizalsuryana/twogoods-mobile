@@ -51,22 +51,33 @@ export default function AddProductScreen() {
     categories.length >= 2 &&
     condition !== null;
 
+  // Access control: Only verified merchants can access this page
   if (user?.merchantStatus !== "ACCEPTED") {
     return (
-      <View className="flex-1 items-center justify-center bg-gray-50 px-6">
-        <Text className="text-2xl font-extrabold text-primary-main mb-3">
+      <View className="flex-1 items-center justify-center bg-primary-bgmain px-6">
+        <Text className="text-xl font-bold text-gray-800 mb-3">
           Merchant Verification Required
         </Text>
-        <Text className="text-center text-gray-600 mb-8 text-base">
+        <Text className="text-center text-gray-600 mb-6">
           Your merchant account is not verified yet. Please complete
           verification to add products.
         </Text>
 
         <TouchableOpacity
+          className="bg-primary-main"
           onPress={() =>
-            navigation.navigate("MerchantTabs", { screen: "MerchantProfile" })
+            navigation.navigate("MerchantTabs", { screen: "Profile" })
           }
-          className="bg-primary-main px-10 py-4 rounded-3xl shadow-xl shadow-primary-main/30"
+          style={{
+            // backgroundColor: "#6C63FF",
+            paddingVertical: 14,
+            paddingHorizontal: 30,
+            borderRadius: 40,
+            shadowColor: "#6C63FF",
+            shadowOpacity: 0.3,
+            shadowRadius: 10,
+            shadowOffset: { width: 0, height: 4 },
+          }}
         >
           <Text className="text-white font-bold text-base">Go to Profile</Text>
         </TouchableOpacity>
@@ -142,7 +153,7 @@ export default function AddProductScreen() {
       alert("Product created");
 
       navigation.navigate("MerchantTabs", {
-        screen: "ProductList",
+        screen: "Products",
         params: { refresh: true },
       });
     } catch (err) {
@@ -154,180 +165,174 @@ export default function AddProductScreen() {
   };
 
   return (
-    <ScrollView className="p-5 bg-white">
-      <Text className="text-4xl font-extrabold mb-8 text-gray-900 border-b pb-2 border-gray-100">
-        New Listing
+    <ScrollView className="p-5 bg-primary-bgmain">
+      <Text className="text-3xl font-extrabold mb-6 text-primary-main">
+        Add Product
       </Text>
 
-      {/* INPUT FIELDS */}
-      <View className="space-y-6">
-        <View>
-          <Text className="font-bold text-gray-700 mb-2 text-base tracking-wider">Product Name</Text>
-          <TextInput
-            className="bg-gray-50 p-4 rounded-xl shadow-inner border border-gray-200 focus:border-primary-500 text-gray-800 text-base"
-            value={name}
-            onChangeText={setName}
-            placeholder="E.g., Premium Leather Jacket"
-            placeholderTextColor="#A1A1AA"
-          />
-        </View>
+      <Text className="font-semibold text-gray-700 mb-1">Name</Text>
+      <TextInput
+        className="bg-white p-3 rounded-2xl mb-5 shadow-md"
+        value={name}
+        onChangeText={setName}
+        placeholder="Enter product name"
+      />
 
-        <View>
-          <Text className="font-bold text-gray-700 mb-2 text-base tracking-wider">Description</Text>
-          <TextInput
-            className="bg-gray-50 p-4 rounded-xl shadow-inner border border-gray-200 focus:border-primary-500 h-32 text-gray-800 text-base"
-            value={description}
-            onChangeText={setDescription}
-            placeholder="A detailed description helps buyers..."
-            placeholderTextColor="#A1A1AA"
-            multiline
-            textAlignVertical="top"
-          />
-        </View>
-        
-        {/* FIELD BARU: COLOR/VARIANT - Dipindahkan ke sini */}
-        <View>
-          <Text className="font-bold text-gray-700 mb-2 text-base tracking-wider">Color/Variant</Text>
-          <TextInput
-            className="bg-gray-50 p-4 rounded-xl shadow-inner border border-gray-200 focus:border-primary-500 text-gray-800 text-base"
-            value={color}
-            onChangeText={setColor}
-            placeholder="Black, Navy Blue, etc."
-            placeholderTextColor="#A1A1AA"
-          />
-        </View>
-      </View>
+      <Text className="font-semibold text-gray-700 mb-1">Description</Text>
+      <TextInput
+        className="bg-white p-3 rounded-2xl mb-5 shadow-md"
+        value={description}
+        onChangeText={setDescription}
+        placeholder="Describe your product"
+        multiline
+      />
 
-      {/* CATEGORIES - GAYA CHIP CARD DENGAN SHADOW */}
-      <View className="mt-6">
-        <Text className="font-bold text-gray-700 mb-3 text-base tracking-wider">
-          Categories (Select min 2)
-        </Text>
-        <View className="flex-row flex-wrap gap-3">
-          {CATEGORY_LIST.map((cat) => (
-            <TouchableOpacity
-              key={cat}
-              onPress={() => toggleCategory(cat)}
-              className={`px-4 py-2 rounded-lg transition-all duration-300 border ${
-                categories.includes(cat)
-                  ? "bg-primary-main border-primary-main shadow-lg shadow-primary-main/30" 
-                  : "bg-white border-gray-200 shadow-md shadow-gray-100/50"
+      <Text className="font-semibold text-gray-700 mb-2">
+        Categories (min 2)
+      </Text>
+      <View className="flex-row flex-wrap gap-2 mb-5">
+        {CATEGORY_LIST.map((cat) => (
+          <TouchableOpacity
+            key={cat}
+            onPress={() => toggleCategory(cat)}
+            className={`px-4 py-2 rounded-full border shadow-sm ${
+              categories.includes(cat)
+                ? "bg-primary-main border-primary-main"
+                : "bg-gray-100 border-gray-300"
+            }`}
+          >
+            <Text
+              className={`${
+                categories.includes(cat) ? "text-white" : "text-gray-700"
               }`}
             >
-              <Text
-                className={`font-semibold text-sm ${
-                  categories.includes(cat) ? "text-white" : "text-gray-700"
-                }`}
-              >
-                {cat}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+              {cat}
+            </Text>
+          </TouchableOpacity>
+        ))}
       </View>
 
-      {/* CONDITION */}
-      <View className="mt-6">
-        <Text className="font-bold text-gray-700 mb-3 text-base tracking-wider">Condition</Text>
-        <View className="flex-row gap-3">
-          {["NEW", "USED"].map((c) => (
-            <TouchableOpacity
-              key={c}
-              onPress={() => setCondition(c as any)}
-              className={`flex-1 items-center px-5 py-3 rounded-xl border transition-colors duration-300 ${
-                condition === c
-                  ? "bg-primary-main border-primary-main shadow-lg shadow-primary-main/40" 
-                  : "bg-white border-gray-300"
-              }`}
+      <Text className="font-semibold text-gray-700 mb-2">Condition</Text>
+      <View className="flex-row gap-3 mb-5">
+        {["NEW", "USED"].map((c) => (
+          <TouchableOpacity
+            key={c}
+            onPress={() => setCondition(c as any)}
+            className={`px-5 py-2 rounded-full border shadow-sm ${
+              condition === c
+                ? "bg-primary-main border-primary-main"
+                : "bg-gray-100 border-gray-300"
+            }`}
+          >
+            <Text
+              className={`${condition === c ? "text-white" : "text-gray-700"}`}
             >
-              <Text
-                className={`font-bold text-base ${condition === c ? "text-white" : "text-gray-700"}`}
-              >
-                {c}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+              {c}
+            </Text>
+          </TouchableOpacity>
+        ))}
       </View>
 
-      {/* PRICE */}
-      <View className="mt-6">
-        <Text className="font-bold text-gray-700 mb-2 text-base tracking-wider">Price (IDR)</Text>
-        <TextInput
-          className="bg-gray-50 p-4 rounded-xl shadow-inner border border-gray-200 focus:border-primary-500 text-gray-800 text-base"
-          value={price}
-          onChangeText={setPrice}
-          keyboardType="numeric"
-          placeholder="250000"
-          placeholderTextColor="#A1A1AA"
-        />
-      </View>
+      <Text className="font-semibold text-gray-700 mb-1">Price</Text>
+      <TextInput
+        className="bg-white p-3 rounded-2xl mb-3 shadow-md"
+        value={price}
+        onChangeText={setPrice}
+        keyboardType="numeric"
+        placeholder="Enter price"
+      />
 
-      {/* SUGGEST PRICE BUTTON (AI) */}
+      <Text className="font-semibold text-gray-700 mb-1">Color</Text>
+      <TextInput
+        className="bg-white p-3 rounded-2xl mb-5 shadow-md"
+        value={color}
+        onChangeText={setColor}
+        placeholder="Enter product color"
+      />
+
       <TouchableOpacity
         onPress={handleSuggestPrice}
         disabled={!canSuggestPrice || loadingPrice}
         activeOpacity={0.8}
-        className={`mt-6 mb-8 ${
-          !canSuggestPrice || loadingPrice ? "opacity-50" : "opacity-100"
-        }`}
+        className="mb-6"
+        style={{
+          opacity: !canSuggestPrice || loadingPrice ? 0.6 : 1,
+        }}
       >
         <View
-          className="p-4 rounded-full flex-row justify-center items-center bg-primary-main shadow-2xl shadow-primary-main/50"
+          style={{
+            paddingVertical: 14,
+            paddingHorizontal: 20,
+            borderRadius: 50,
+            flexDirection: "row",
+            justifyContent: "center",
+            alignItems: "center",
+            backgroundColor: "#6C63FF",
+            shadowColor: "#6C63FF",
+            shadowOpacity: 0.3,
+            shadowRadius: 10,
+            shadowOffset: { width: 0, height: 4 },
+            borderWidth: 1,
+            borderColor: "rgba(255,255,255,0.2)",
+          }}
         >
           {loadingPrice ? (
             <>
               <ActivityIndicator color="white" />
-              <Text className="text-white font-bold text-lg ml-2">
-                Calculating Best Price...
+              <Text className="text-white font-bold text-base ml-2">
+                Loading price...
               </Text>
             </>
           ) : (
             <>
-              <Text className="text-white font-bold text-lg mr-3">
-                AI Price Recommendation
+              <Text className="text-white font-bold text-base mr-2">
+                Suggest Price
               </Text>
               <View
-                className="bg-white/30 px-3 py-1 rounded-2xl"
+                style={{
+                  backgroundColor: "rgba(255,255,255,0.25)",
+                  paddingHorizontal: 10,
+                  paddingVertical: 4,
+                  borderRadius: 20,
+                  shadowColor: "#fff",
+                  shadowOpacity: 0.4,
+                  shadowRadius: 6,
+                }}
               >
-                <Text className="text-white font-extrabold text-xs">AI POWERED</Text>
+                <Text className="text-white font-semibold text-xs">AI</Text>
               </View>
             </>
           )}
         </View>
       </TouchableOpacity>
 
-      {/* IMAGE UPLOAD */}
-      <View className="mt-4">
-        <Text className="font-bold text-gray-700 mb-3 text-base tracking-wider">Product Images</Text>
-        <TouchableOpacity
-          onPress={pickImages}
-          className="bg-gray-100 border-2 border-dashed border-gray-300 p-8 rounded-xl mb-4"
-        >
-          <Text className="text-primary-main text-center font-bold text-base">
-            + Upload High-Quality Photos
-          </Text>
-        </TouchableOpacity>
-      </View>
-      
-      <View className="flex-row flex-wrap gap-3 mb-12">
+      <Text className="font-semibold text-gray-700 mb-2">Images</Text>
+      <TouchableOpacity
+        onPress={pickImages}
+        className="bg-primary-main p-4 rounded-2xl mb-4 shadow-md"
+      >
+        <Text className="text-white text-center font-semibold">
+          Pick Images
+        </Text>
+      </TouchableOpacity>
+
+      <View className="flex-row flex-wrap gap-3 mb-8">
         {images.map((img, i) => (
           <Image
             key={i}
             source={{ uri: img.uri }}
-            className="w-24 h-24 rounded-lg shadow-lg shadow-gray-300/50 object-cover"
+            className="w-24 h-24 rounded-xl shadow-md"
           />
         ))}
       </View>
 
-      {/* SUBMIT BUTTON */}
       <TouchableOpacity
         onPress={handleSubmit}
         disabled={loading}
-        className="bg-green-600 p-5 rounded-3xl shadow-2xl shadow-green-500/50 mb-10"
+        className="bg-green-600 p-4 rounded-2xl shadow-md mb-10"
       >
-        <Text className="text-white text-center font-extrabold text-xl">
-          {loading ? "Listing Product..." : "Create Product Listing"}
+        <Text className="text-white text-center font-bold text-lg">
+          {loading ? "Saving..." : "Create Product"}
         </Text>
       </TouchableOpacity>
     </ScrollView>

@@ -80,8 +80,8 @@ export default function MerchantDashboardScreen() {
         {/* Pending */}
         <View className="flex-1 mx-1 bg-white rounded-2xl p-5 items-center shadow-sm">
           <Ionicons name="time-outline" size={26} color="#6C63FF" />
-          <Text className="text-secondary-textsecondary text-xs mt-1">
-            Incoming
+          <Text className="text-secondary-textsecondary text-[10px] mt-1 text-center">
+            Pending
           </Text>
           <Text className="text-3xl font-bold text-primary-main mt-1">
             {pending.length}
@@ -91,9 +91,10 @@ export default function MerchantDashboardScreen() {
         {/* Processing */}
         <View className="flex-1 mx-1 bg-white rounded-2xl p-5 items-center shadow-sm">
           <Ionicons name="cube-outline" size={26} color="#FACC15" />
-          <Text className="text-secondary-textsecondary text-xs mt-1">
+          <Text className="text-secondary-textsecondary text-[10px] mt-1 text-center">
             In Progress
           </Text>
+
           <Text className="text-3xl font-bold text-yellow-500 mt-1">
             {processing.length}
           </Text>
@@ -102,7 +103,7 @@ export default function MerchantDashboardScreen() {
         {/* Completed */}
         <View className="flex-1 mx-1 bg-white rounded-2xl p-5 items-center shadow-sm">
           <Ionicons name="checkmark-done-outline" size={26} color="#22C55E" />
-          <Text className="text-secondary-textsecondary text-xs mt-1">
+          <Text className="text-secondary-textsecondary text-[1px] mt-1 text-center">
             Completed
           </Text>
           <Text className="text-3xl font-bold text-green-600 mt-1">
