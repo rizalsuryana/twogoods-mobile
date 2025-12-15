@@ -72,7 +72,6 @@ export default function HomeScreen({ navigation }: HomeProps) {
 
       setHasMore(!res.last);
       setPage(pageNum + 1);
-      console.log(products);
     } catch (error: any) {
       console.log("Error : ", error);
       dispatch(setError("Failed to load products"));
@@ -156,7 +155,7 @@ export default function HomeScreen({ navigation }: HomeProps) {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-primary-bgmain" edges={["top"]}>
+    <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
       <View className="flex-1">
         <Header className="justify-evenly">
           <View className="flex-row items-center justify-between px-3">
@@ -178,12 +177,13 @@ export default function HomeScreen({ navigation }: HomeProps) {
                 sizeIcon={28}
                 onPress={handleOnCart}
               />
-              {badgeCount === 0 ? null : badgeCount}
-              <View className="absolute items-center justify-center px-1 bg-red-500 rounded-full -right-3 -top-1">
-                <Text className="text-sm font-semibold text-white">
-                  {badgeCount}
-                </Text>
-              </View>
+              {badgeCount === 0 ? null : (
+                <View className="absolute items-center justify-center px-1 bg-red-500 rounded-full -right-3 -top-1">
+                  <Text className="text-sm font-semibold text-white">
+                    {badgeCount}
+                  </Text>
+                </View>
+              )}
             </View>
           </View>
           <Pressable

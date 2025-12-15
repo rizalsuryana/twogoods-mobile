@@ -25,6 +25,9 @@ import Header from "../../components/Header";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../../utils/color-theme";
 import { MerchantProfile } from "../../types/users";
+import Button from "../../components/Button";
+import { getCart } from "../../services/cart.service";
+import { setCart } from "../../store/slice/cartSlice";
 
 export default function MerchantProductScreen({
   route,
@@ -41,6 +44,7 @@ export default function MerchantProductScreen({
   const { isLoading, isLoadingMore, error, isRefreshing } = useAppSelector(
     (state: RootState) => state.ui
   );
+  const badgeCount = useAppSelector((state) => state.cart.totalItems);
 
   const fetcMerchantProducts = async () => {
     try {
@@ -59,9 +63,29 @@ export default function MerchantProductScreen({
     }
   };
 
+  const loadCart = async () => {
+    try {
+      if (!isRefreshing) {
+        dispatch(setLoading(true));
+      }
+
+      const res = await getCart();
+      dispatch(setCart(res));
+    } catch (error: any) {
+      console.log("erros : ", error);
+      dispatch(setError("Failed to load cart"));
+    } finally {
+      dispatch(setLoading(false));
+      dispatch(setRefreshing(false));
+    }
+  };
+
   useEffect(() => {
     fetcMerchantProducts();
+    loadCart();
   }, [merchantId]);
+
+  const handleOnCart = () => navigation.navigate("Cart");
 
   return (
     <SafeAreaView className="flex-1">
@@ -83,6 +107,24 @@ export default function MerchantProductScreen({
               className="w-full -ml-16 h-7"
               resizeMode="contain"
             />
+          </View>
+          <View className="mr-5">
+            <Button
+              className=" !px-0 !py-0"
+              icon={{
+                lib: Ionicons,
+                name: "cart-outline",
+              }}
+              sizeIcon={28}
+              onPress={handleOnCart}
+            />
+            {badgeCount === 0 ? null : (
+              <View className="absolute items-center justify-center px-1 bg-red-500 rounded-full -right-3 -top-1">
+                <Text className="text-sm font-semibold text-white">
+                  {badgeCount}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
         <View className="flex-row gap-3 mt-5">
@@ -177,7 +219,7 @@ export default function MerchantProductScreen({
                     <View className="px-1 pt-1 rounded-t-xl">
                       <Image
                         source={
-                          item.images[0].imageUrl && item.images.length > 0
+                          item.images.length > 0 && item.images[0].imageUrl
                             ? { uri: item.images[0].imageUrl }
                             : require("../../../assets/placeholder.jpg")
                         }

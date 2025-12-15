@@ -20,7 +20,7 @@ export default function Header({
       <View className="w-full h-full" pointerEvents="box-none">
         <ImageBackground
           source={require("../../assets/banner2.png")}
-          className={` w-full h-full ${className}`}
+          className={` w-full h-full ${className} justify-center`}
           resizeMode="stretch"
         >
           {children}

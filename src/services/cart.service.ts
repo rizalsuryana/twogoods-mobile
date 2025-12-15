@@ -5,3 +5,9 @@ export const getCart = async () => {
 
   return res.data.data;
 };
+
+export const addToCart = async (productId: number) => {
+  const res = await api.post(`/cart/${productId}`);
+
+  return res.data;
+};

@@ -6,6 +6,7 @@ import {
   ScrollView,
   FlatList,
   ViewToken,
+  Alert,
 } from "react-native";
 import React, { useEffect, useRef, useState } from "react";
 import { DetailProductProps } from "../../types/navigation";
@@ -22,11 +23,14 @@ import { colors } from "../../utils/color-theme";
 import { Product, ProductImage } from "../../types/products";
 import Loading from "../../components/Loading";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
-import { setError, setLoading } from "../../store/slice/uiSlice";
+import { setError, setLoading, setRefreshing } from "../../store/slice/uiSlice";
 import { getProductById } from "../../services/product.service";
 import Button from "../../components/Button";
 import { MerchantProfile } from "../../types/users";
 import { getInitialsName } from "../../utils/helper";
+import { RootState } from "../../store/store";
+import { addToCart, getCart } from "../../services/cart.service";
+import { addItem, setCart } from "../../store/slice/cartSlice";
 
 type ViewableItemsChangedParams = {
   viewableItems: ViewToken[];
@@ -43,13 +47,15 @@ export default function ProductDetailScreen({
 
   const dispatch = useAppDispatch();
   const merchants = useAppSelector((state) => state.merchant.listMerchant);
+  const badgeCount = useAppSelector((state) => state.cart.totalItems);
+  const { isLoading, isLoadingMore, error, isRefreshing } = useAppSelector(
+    (state: RootState) => state.ui
+  );
 
   const [product, setProduct] = useState<Product | null>(null);
   const [indexImageShow, setIndexImageShow] = useState(0);
-  const [bageCart, setBageCart] = useState<number>(99);
 
   type MerchantInfo = Omit<MerchantProfile, "products">;
-
   const [merchant, setMerchant] = useState<MerchantInfo | null>(null);
 
   const viewConfigRef = useRef({
@@ -77,10 +83,26 @@ export default function ProductDetailScreen({
     }
   };
 
+  const loadCart = async () => {
+    try {
+      if (!isRefreshing) {
+        dispatch(setLoading(true));
+      }
+
+      const res = await getCart();
+      dispatch(setCart(res));
+    } catch (error: any) {
+      console.log("erros : ", error);
+      dispatch(setError("Failed to load cart"));
+    } finally {
+      dispatch(setLoading(false));
+      dispatch(setRefreshing(false));
+    }
+  };
+
   useEffect(() => {
     fetchProduct(productId!);
-
-    setMerchant(merchant!);
+    loadCart();
   }, [productId]);
 
   useEffect(() => {
@@ -94,8 +116,23 @@ export default function ProductDetailScreen({
   const handleToCheckout = async () => {
     console.log("ini masuk");
   };
+
   const handleAddToCart = async () => {
-    console.log("ini masuk");
+    try {
+      dispatch(setLoading(true));
+      const res = await addToCart(productId!);
+      dispatch(addItem(res));
+    } catch (error: any) {
+      if (error.response) {
+        const msgErr =
+          error.response?.data?.errors?.[0] ||
+          error.response?.data?.status?.description ||
+          "Something went wrong";
+        Alert.alert("Failed to add item", msgErr);
+      }
+    } finally {
+      dispatch(setLoading(false));
+    }
   };
 
   const handleOnCart = () => navigation.navigate("Cart");
@@ -140,11 +177,13 @@ export default function ProductDetailScreen({
               sizeIcon={28}
               onPress={handleOnCart}
             />
-            <View className="absolute items-center justify-center px-1 bg-red-500 rounded-full -right-3 -top-1">
-              <Text className="text-sm font-semibold text-white">
-                {bageCart}
-              </Text>
-            </View>
+            {badgeCount === 0 ? null : (
+              <View className="absolute items-center justify-center px-1 bg-red-500 rounded-full -right-3 -top-1">
+                <Text className="text-sm font-semibold text-white">
+                  {badgeCount}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
       </Header>
@@ -173,7 +212,7 @@ export default function ProductDetailScreen({
                   width: width,
                   height: 300,
                 }}
-                resizeMode="cover"
+                resizeMode="contain"
               />
             )}
             showsHorizontalScrollIndicator={false}
@@ -330,6 +369,7 @@ export default function ProductDetailScreen({
             color: `${colors.primaryMain}`,
           }}
           sizeIcon={22}
+          loading={isLoading}
         />
         <Button
           className="w-48 bg-primary-main"
@@ -340,6 +380,7 @@ export default function ProductDetailScreen({
             name: "cart-plus",
           }}
           sizeIcon={22}
+          loading={isLoading}
         />
       </View>
     </SafeAreaView>
