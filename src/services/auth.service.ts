@@ -21,6 +21,7 @@ export async function login(
   }
 
   const { accessToken, user, tokenType } = data;
+  console.log("USER LOGIN DATA:", JSON.stringify(user, null, 2));
 
   if (user.role === "ROLE_CUSTOMER") user.role = "customer";
   if (user.role === "ROLE_MERCHANT") user.role = "merchant";
@@ -71,7 +72,7 @@ export async function register(
 
   const data = resLogin?.data?.data;
   if (!data) {
-    console.log("DEBUG REGISTER LOGIN RESPONSE:", resLogin.data);
+    // console.log("DEBUG REGISTER LOGIN RESPONSE:", resLogin.data);
     throw new Error("Register succeeded but login failed: missing data");
   }
 

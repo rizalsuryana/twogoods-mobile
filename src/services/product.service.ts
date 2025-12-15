@@ -26,3 +26,53 @@ export async function getProductsByMerchantId(
 
   return res.data.data;
 }
+
+// create
+
+export const createProduct = async (payload: {
+  name: string;
+  description: string;
+  categories: string[];
+  condition: string;
+  price: number;
+  color: string;
+}) => {
+  const res = await api.post("/products", payload);
+  return res.data.data;
+};
+
+// upload multy
+export const uploadProductImages = async (productId: number, images: any[]) => {
+  const form = new FormData();
+
+  images.forEach((img) => {
+    form.append("files", {
+      uri: img.uri,
+      name: img.fileName ?? `image-${Date.now()}.jpg`,
+      type: img.type ?? "image/jpeg",
+    } as any);
+  });
+
+  const res = await api.post(
+    `/products/${productId}/upload-multi-images`,
+    form,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
+
+  return res.data.data;
+};
+
+// ai
+export const suggestPrice = async (payload: {
+  name: string;
+  description: string;
+  categories: string[];
+  condition: string;
+}) => {
+  const res = await api.post("/products/suggest-price", payload);
+  return res.data.data; // recommendedPrice, minRange, maxRange, reasoning
+};

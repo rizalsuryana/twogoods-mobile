@@ -1,4 +1,5 @@
 import { Role } from "./auth";
+import { MerchantStatus } from "./merchant";
 import { Product } from "./products";
 
 export type User = {
@@ -9,6 +10,7 @@ export type User = {
   role: Role;
   profilePicture?: string | null;
   merchantProfile?: MerchantProfile | null;
+  merchantStatus?: MerchantStatus | null;
   customerProfile?: CustomerProfile | null;
 };
 
@@ -21,6 +23,7 @@ export interface MerchantProfile {
   email: string;
   profilePicture: string | null;
   role: "MERCHANT";
+  merchantStatus: MerchantStatus;
   products: Product[];
 }
 

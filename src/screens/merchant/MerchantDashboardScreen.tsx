@@ -1,24 +1,24 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { getMerchantOrders } from "../../services/merchantOrder.service";
 import { TransactionResponse } from "../../types/transaction";
 import { clearApiToken } from "../../services/api";
-import { CommonActions, useNavigation } from "@react-navigation/native";
+import {
+  CommonActions,
+  useNavigation,
+  useFocusEffect,
+} from "@react-navigation/native";
 import { setLogout } from "../../store/slice/authSlice";
 import { useAppDispatch } from "../../store/hooks";
 
 export default function MerchantDashboardScreen() {
-  // const navigation = useNavigation();
   const navigation: any = useNavigation();
-
   const dispatch = useAppDispatch();
+
   const [orders, setOrders] = useState<TransactionResponse[]>([]);
 
-  useEffect(() => {
-    loadOrders();
-  }, []);
-
+  // Load orders from backend
   const loadOrders = async () => {
     try {
       const data = await getMerchantOrders();
@@ -27,6 +27,24 @@ export default function MerchantDashboardScreen() {
       console.log("Error loading orders:", err);
     }
   };
+
+  // Auto-refresh every time the screen is focused
+  useFocusEffect(
+    useCallback(() => {
+      loadOrders();
+    }, [])
+  );
+
+  // Auto-refresh every 5 seconds
+  useEffect(() => {
+    loadOrders();
+
+    const interval = setInterval(() => {
+      loadOrders();
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const pending = orders.filter((o) => o.status === "PENDING");
   const processing = orders.filter((o) =>
@@ -131,45 +149,6 @@ export default function MerchantDashboardScreen() {
           </Text>
         </TouchableOpacity>
       ))}
-
-      {/* Quick Actions
-      <View className="mt-6 mb-10">
-        <Text className="text-xl font-bold text-primary-main mb-3">
-          Quick Actions
-        </Text>
-
-        <View className="flex-row justify-between">
-          <TouchableOpacity
-            onPress={() => navigation.navigate("ProductList")}
-            className="flex-1 bg-white rounded-xl p-4 items-center mx-1 shadow-sm"
-          >
-            <Ionicons name="cube-outline" size={26} color="#6C63FF" />
-            <Text className="text-primary-main mt-1 text-sm font-semibold">
-              Products
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => navigation.navigate("Profile")}
-            className="flex-1 bg-white rounded-xl p-4 items-center mx-1 shadow-sm"
-          >
-            <Ionicons name="person-outline" size={26} color="#6C63FF" />
-            <Text className="text-primary-main mt-1 text-sm font-semibold">
-              Profile
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={handleLogout}
-            className="flex-1 bg-red-500 rounded-xl p-4 items-center mx-1 shadow-sm"
-          >
-            <Ionicons name="log-out-outline" size={26} color="white" />
-            <Text className="text-white mt-1 text-sm font-semibold">
-              Logout
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View> */}
     </ScrollView>
   );
 }
