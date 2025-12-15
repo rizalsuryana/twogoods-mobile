@@ -27,6 +27,7 @@ import { getInitialsName, truncate } from "../../utils/helper";
 import { getAllMerchants } from "../../services/user.service";
 import { setMerchants } from "../../store/slice/merchantSlice";
 import Header from "../../components/Header";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function HomeScreen({ navigation }: HomeProps) {
   const [bageCart, setBageCart] = useState<number>(99);
@@ -134,7 +135,7 @@ export default function HomeScreen({ navigation }: HomeProps) {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-primary-bgmain">
+    <SafeAreaView className="flex-1 bg-primary-bgmain" edges={["top"]}>
       <View className="flex-1">
         <Header className="justify-evenly">
           <View className="flex-row items-center justify-between px-3">
@@ -149,7 +150,10 @@ export default function HomeScreen({ navigation }: HomeProps) {
             <View className="mr-5">
               <Button
                 className=" !px-0 !py-0"
-                icon="cart-outline"
+                icon={{
+                  lib: Ionicons,
+                  name: "cart-outline",
+                }}
                 sizeIcon={28}
                 onPress={handleOnCart}
               />
@@ -187,18 +191,23 @@ export default function HomeScreen({ navigation }: HomeProps) {
             }}
             renderItem={({ item }) => {
               return (
-                <View className="items-center">
-                  <View className="rounded-full size-12 bg-primary-main">
-                    <Image
-                      source={item.img}
-                      className="w-full h-full"
-                      resizeMode="contain"
-                    />
+                <Button
+                  className="!px-0 !py-0"
+                  onPress={() => console.log("ini diklik")}
+                >
+                  <View className="items-center">
+                    <View className="rounded-full size-12 bg-primary-main">
+                      <Image
+                        source={item.img}
+                        className="w-full h-full"
+                        resizeMode="contain"
+                      />
+                    </View>
+                    <Text className="text-base text-primary-main">
+                      {item.title}
+                    </Text>
                   </View>
-                  <Text className="text-base text-primary-main">
-                    {item.title}
-                  </Text>
-                </View>
+                </Button>
               );
             }}
           />

@@ -2,6 +2,7 @@ import { View, Text, Pressable, Image } from "react-native";
 import React from "react";
 import Button from "../../components/Button";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 
 type Props = {
   onContinue: () => void;
@@ -26,7 +27,10 @@ export default function WelcomeScreen({ onContinue }: Props) {
           label="Get Started"
           onPress={onContinue}
           className="bg-primary-main"
-          rightIcon="arrow-forward"
+          rightIcon={{
+            lib: Ionicons,
+            name: "arrow-forward",
+          }}
           sizeIcon={24}
         />
       </View>

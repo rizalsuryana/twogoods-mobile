@@ -22,6 +22,7 @@ import TabsButton from "../../components/TabsButton";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { setLogin } from "../../store/slice/authSlice";
 import { getLoginErrorMsg } from "../../utils/helper";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function LoginScreen({ navigation }: LoginProps) {
   const dispatch = useAppDispatch();
@@ -143,7 +144,10 @@ export default function LoginScreen({ navigation }: LoginProps) {
                       )}
                       fullWidth={true}
                       className="mt-10 rounded-lg bg-primary-main"
-                      leftIcon="bag-handle-outline"
+                      leftIcon={{
+                        lib: Ionicons,
+                        name: "bag-handle-outline",
+                      }}
                     />
                   </View>
                 </View>
@@ -196,7 +200,10 @@ export default function LoginScreen({ navigation }: LoginProps) {
                       )}
                       fullWidth={true}
                       className="mt-10 rounded-lg bg-primary-main"
-                      leftIcon="storefront-outline"
+                      leftIcon={{
+                        lib: Ionicons,
+                        name: "storefront-outline",
+                      }}
                     />
                   </View>
                 </View>

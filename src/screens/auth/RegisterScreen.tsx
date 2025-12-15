@@ -298,22 +298,6 @@ export default function RegisterScreen({ navigation }: RegisterProps) {
                       errors={errors}
                       clearErrors={clearErrors}
                     />
-                    <Input<RegisterForm>
-                      name="location"
-                      label="Address of Store"
-                      placeholder="Enter your address"
-                      icon="locate-outline"
-                      control={control}
-                      rules={{
-                        required: "address is required",
-                        minLength: {
-                          value: 20,
-                          message: "Input your complete address",
-                        },
-                      }}
-                      errors={errors}
-                      clearErrors={clearErrors}
-                    />
                   </View>
                   <Button
                     loading={loading}
