@@ -5,6 +5,7 @@ export type User = {
   role: Role;
   email: string;
   name: string;
+  fullName: string;
   profilePicture: string | null;
   location: string | null;
 
