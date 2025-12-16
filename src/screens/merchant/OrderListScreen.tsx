@@ -7,13 +7,13 @@ import {
   RefreshControl,
   Modal,
   Image,
+  TextInput,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { getMerchantOrders } from "../../services/merchantOrder.service";
 import { TransactionResponse } from "../../types/transaction";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
-// Status utama + status request tambahan
 const ORDER_STATUS = [
   "ALL",
   "PENDING",
@@ -28,16 +28,16 @@ const ORDER_STATUS = [
   "WAITING_RETURN",
 ];
 
-// Badge warna untuk status utama
 const getStatusBadge = (status: string) => {
-  if (status === "COMPLETED") return "bg-green-100 text-green-700";
-  if (status === "PENDING") return "bg-gray-100 text-gray-700";
+  if (status === "COMPLETED")
+    return "bg-green-100 text-green-700 border border-green-200";
+  if (status === "PENDING")
+    return "bg-gray-100 text-gray-700 border border-gray-200";
   if (status === "CANCELED" || status === "RETURNED")
-    return "bg-red-100 text-red-700";
-  return "bg-yellow-100 text-yellow-700";
+    return "bg-red-100 text-red-700 border border-red-200";
+  return "bg-yellow-100 text-yellow-700 border border-yellow-200";
 };
 
-// Icon untuk dropdown
 const getStatusIcon = (status: string) => {
   switch (status) {
     case "PENDING":
@@ -65,11 +65,10 @@ const getStatusIcon = (status: string) => {
   }
 };
 
-// bg status
 const getRequestBackground = (order: TransactionResponse) => {
-  if (order.customerCancelRequest) return "bg-red-50";
-  if (order.customerReturnRequest) return "bg-yellow-50";
-  return "bg-white";
+  if (order.customerCancelRequest) return "bg-red-50 border-red-100";
+  if (order.customerReturnRequest) return "bg-yellow-50 border-yellow-100";
+  return "bg-white border-gray-100";
 };
 
 export default function OrderListScreen() {
@@ -81,33 +80,40 @@ export default function OrderListScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [dropdownVisible, setDropdownVisible] = useState(false);
 
+  const [page, setPage] = useState(0);
+  const [search, setSearch] = useState("");
+  const [paging, setPaging] = useState<any>(null);
+
   const loadOrders = async () => {
     try {
-      const data = await getMerchantOrders();
-      setOrders(data);
-      applyFilter(selectedStatus, data);
+      const backendStatus =
+        selectedStatus === "WAITING_CANCEL" ||
+        selectedStatus === "WAITING_RETURN" ||
+        selectedStatus === "ALL"
+          ? ""
+          : selectedStatus;
+
+      const res = await getMerchantOrders({
+        page,
+        size: 8,
+        search,
+        status: backendStatus,
+      });
+
+      setOrders(res.data);
+      setPaging(res.paging);
+      applyFilter(selectedStatus, res.data);
     } catch (err) {
       console.log("Error loading orders:", err);
     }
   };
 
-  // Logika filter lengkap termasuk cancel/return request
   const applyFilter = (status: string, source = orders) => {
-    if (status === "ALL") {
-      setFiltered(source);
-      return;
-    }
-
-    if (status === "WAITING_CANCEL") {
-      setFiltered(source.filter((o) => o.customerCancelRequest === true));
-      return;
-    }
-
-    if (status === "WAITING_RETURN") {
-      setFiltered(source.filter((o) => o.customerReturnRequest === true));
-      return;
-    }
-
+    if (status === "ALL") return setFiltered(source);
+    if (status === "WAITING_CANCEL")
+      return setFiltered(source.filter((o) => o.customerCancelRequest));
+    if (status === "WAITING_RETURN")
+      return setFiltered(source.filter((o) => o.customerReturnRequest));
     setFiltered(source.filter((o) => o.status === status));
   };
 
@@ -117,39 +123,70 @@ export default function OrderListScreen() {
     setRefreshing(false);
   };
 
-  // Load ulang saat kembali ke screen
   useFocusEffect(
     useCallback(() => {
       loadOrders();
-    }, [])
+    }, [page])
   );
 
-  // Filter ulang saat status berubah
   useEffect(() => {
-    applyFilter(selectedStatus, orders);
+    loadOrders();
   }, [selectedStatus]);
 
-  // Filter ulang saat data orders berubah
   useEffect(() => {
-    applyFilter(selectedStatus, orders);
-  }, [orders]);
+    const delay = setTimeout(() => {
+      setPage(0);
+      loadOrders();
+    }, 400);
+    return () => clearTimeout(delay);
+  }, [search]);
 
   return (
-    <View className="flex-1 bg-primary-bgmain px-4 pt-5">
-      {/* Header */}
-      <Text className="text-3xl font-bold text-primary-main pt-10 mb-4">
-        Orders
-      </Text>
-
-      {/* Dropdown Filter */}
-      <TouchableOpacity
-        onPress={() => setDropdownVisible(true)}
-        className="flex-row items-center justify-between bg-white border border-gray-300 rounded-xl px-4 py-3 mb-4 shadow-sm"
-      >
-        <Text className="text-primary-main font-semibold">
-          {selectedStatus}
+    <View className="flex-1 bg-primary-bgmain px-4 pt-12">
+      <View className="mb-6">
+        <Text className="text-3xl font-bold text-primary-main tracking-tight">
+          Orders
         </Text>
-        <Ionicons name="chevron-down-outline" size={20} color="#6B7280" />
+        <Text className="text-gray-500 text-xs mt-1">
+          Manage your merchant transactions
+        </Text>
+      </View>
+
+      {/* Search Bar */}
+      <View className="flex-row items-center bg-white border border-gray-100 rounded-2xl px-4 py-3.5 mb-4 shadow-sm shadow-gray-200/50">
+        <Ionicons
+          name="search-outline"
+          size={18}
+          color="#94A3B8"
+          style={{ marginRight: 10 }}
+        />
+        <TextInput
+          placeholder="Search orders..."
+          value={search}
+          onChangeText={setSearch}
+          className="flex-1 text-primary-main font-medium"
+          placeholderTextColor="#94A3B8"
+        />
+      </View>
+
+      {/* Filter Dropdown */}
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={() => setDropdownVisible(true)}
+        className="flex-row items-center justify-between bg-white border border-gray-100 rounded-2xl px-4 py-4 mb-4 shadow-sm shadow-gray-200/50"
+      >
+        <View className="flex-row items-center">
+          <Ionicons
+            name="filter-outline"
+            size={16}
+            color="#6B7280"
+            className="mr-2"
+          />
+          <Text className="text-primary-main font-bold ml-2">
+            {selectedStatus}
+          </Text>
+        </View>
+        <Ionicons name="chevron-down-outline" size={18} color="#6B7280" />
       </TouchableOpacity>
 
       {/* Dropdown Modal */}
@@ -159,7 +196,10 @@ export default function OrderListScreen() {
           activeOpacity={1}
           onPress={() => setDropdownVisible(false)}
         >
-          <View className="bg-white rounded-2xl p-4 shadow-lg">
+          <View className="bg-white rounded-3xl p-5 shadow-xl border border-gray-50">
+            <Text className="text-lg font-bold text-primary-main mb-4 px-2">
+              Filter Status
+            </Text>
             {ORDER_STATUS.map((status) => {
               const active = selectedStatus === status;
               return (
@@ -169,18 +209,18 @@ export default function OrderListScreen() {
                     setSelectedStatus(status);
                     setDropdownVisible(false);
                   }}
-                  className={`flex-row items-center px-3 py-3 rounded-lg mb-1 ${
-                    active ? "bg-primary-main" : "bg-gray-100"
+                  className={`flex-row items-center px-4 py-3.5 rounded-xl mb-1.5 ${
+                    active ? "bg-primary-main" : "bg-gray-50"
                   }`}
                 >
                   <Ionicons
                     name={getStatusIcon(status)}
                     size={18}
                     color={active ? "white" : "#6B7280"}
-                    style={{ marginRight: 10 }}
+                    style={{ marginRight: 12 }}
                   />
                   <Text
-                    className={`text-sm font-semibold ${
+                    className={`text-sm font-bold ${
                       active ? "text-white" : "text-gray-700"
                     }`}
                   >
@@ -197,47 +237,62 @@ export default function OrderListScreen() {
       <FlatList
         data={filtered}
         keyExtractor={(item) => item.id.toString()}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 20 }}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
         renderItem={({ item }) => (
           <TouchableOpacity
+            activeOpacity={0.8}
             onPress={() => navigation.navigate("OrderDetail", { id: item.id })}
             className={`${getRequestBackground(
               item
-            )} rounded-2xl p-5 mb-3 shadow-sm`}
+            )} rounded-[24px] p-5 mb-4 border shadow-sm shadow-gray-200/50`}
           >
-            {/* Row utama */}
-            <View className="flex-row justify-between items-start">
-              
-              {/* LEFT: Image + Info */}
-              <View className="flex-row flex-1">
-                <Image
-                  source={{
-                    uri: item.items[0]?.productImage
-                      ? item.items[0].productImage
-                      : "https://via.placeholder.com/80",
-                  }}
-                  className="w-14 h-14 rounded-lg bg-gray-200 mr-3"
-                />
+            <View className="flex-row items-start">
+              {/* Gambar Produk */}
+              <Image
+                source={{
+                  uri: item.items[0]?.productImage
+                    ? item.items[0].productImage
+                    : "https://via.placeholder.com/80",
+                }}
+                className="w-16 h-16 rounded-2xl bg-gray-100 mr-4"
+              />
 
-                <View className="flex-1">
+              {/* Info Produk & Status Rata Atas */}
+              <View className="flex-1">
+                <View className="flex-row justify-between items-start mb-1">
                   <Text
-                    className="text-lg font-bold text-primary-main"
+                    className="text-base font-bold text-primary-main flex-1 mr-2"
                     numberOfLines={1}
                   >
                     {item.items[0]?.productName}
                   </Text>
 
-                  <Text className="text-primary-main font-semibold mt-1">
-                    Rp{item.totalPrice.toLocaleString("id-ID")}
-                  </Text>
+                  {/* Status Badge di Kanan Atas sejajar Nama */}
+                  <View
+                    className={`px-2 py-0.5 rounded-md ${getStatusBadge(
+                      item.status
+                    )}`}
+                  >
+                    <Text className="text-[9px] font-bold uppercase">
+                      {item.status}
+                    </Text>
+                  </View>
+                </View>
 
-                  <Text className="text-secondary-textsecondary text-xs mt-1">
+                <Text className="text-primary-main font-black text-lg">
+                  Rp{item.totalPrice.toLocaleString("id-ID")}
+                </Text>
+
+                <View className="flex-row items-center mt-2">
+                  <Ionicons name="time-outline" size={12} color="#94A3B8" />
+                  <Text className="text-gray-400 text-[11px] font-medium ml-1">
                     {new Date(item.createdAt).toLocaleString("id-ID", {
                       day: "numeric",
-                      month: "long",
-                      year: "numeric",
+                      month: "short",
                       hour: "2-digit",
                       minute: "2-digit",
                     })}
@@ -245,37 +300,81 @@ export default function OrderListScreen() {
                 </View>
               </View>
 
-              {/* RIGHT: Status Badge */}
-              <Text
-                className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusBadge(
-                  item.status
-                )}`}
-              >
-                {item.status}
-              </Text>
+              <View className="justify-center h-16 ml-2">
+                <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
+              </View>
             </View>
 
-            {/* Badge tambahan untuk cancel/return request */}
-            {item.customerCancelRequest && (
-              <View className="flex-row items-center mt-2 bg-red-50 px-3 py-1 rounded-lg border border-red-200">
-                <Ionicons name="alert-circle-outline" size={14} color="#b91c1c" />
-                <Text className="text-red-700 text-xs font-semibold ml-2">
-                  Waiting Cancel Confirmation
-                </Text>
-              </View>
-            )}
-
-            {item.customerReturnRequest && (
-              <View className="flex-row items-center mt-2 bg-yellow-50 px-3 py-1 rounded-lg border border-yellow-300">
-                <Ionicons name="refresh-circle-outline" size={14} color="#b45309" />
-                <Text className="text-yellow-700 text-xs font-bold ml-2">
-                  Waiting Return Confirmation
+            {/* Indikator Request (jika ada) */}
+            {(item.customerCancelRequest || item.customerReturnRequest) && (
+              <View
+                className={`flex-row items-center mt-4 px-3 py-2 rounded-xl border ${
+                  item.customerCancelRequest
+                    ? "bg-red-100/30 border-red-100"
+                    : "bg-yellow-100/30 border-yellow-100"
+                }`}
+              >
+                <Ionicons
+                  name={
+                    item.customerCancelRequest
+                      ? "alert-circle"
+                      : "refresh-circle"
+                  }
+                  size={14}
+                  color={item.customerCancelRequest ? "#b91c1c" : "#b45309"}
+                />
+                <Text
+                  className={`text-[10px] font-bold ml-2 ${
+                    item.customerCancelRequest
+                      ? "text-red-700"
+                      : "text-yellow-700"
+                  }`}
+                >
+                  {item.customerCancelRequest
+                    ? "Waiting Cancel Confirmation"
+                    : "Waiting Return Confirmation"}
                 </Text>
               </View>
             )}
           </TouchableOpacity>
         )}
       />
+
+      {/* Pagination */}
+      {paging && (
+        <View className="py-4 bg-primary-bgmain">
+          <View className="flex-row justify-between items-center bg-white p-2 rounded-2xl border border-gray-100 shadow-sm">
+            <TouchableOpacity
+              disabled={!paging.hasPrevious}
+              onPress={() => setPage(page - 1)}
+              className={`w-10 h-10 items-center justify-center rounded-xl ${
+                paging.hasPrevious ? "bg-primary-main" : "bg-gray-100"
+              }`}
+            >
+              <Ionicons name="chevron-back" size={20} color="white" />
+            </TouchableOpacity>
+
+            <View className="items-center">
+              <Text className="text-primary-main font-bold text-sm">
+                Page {paging.page + 1}{" "}
+                <Text className="text-gray-400 font-medium">
+                  / {paging.totalPages}
+                </Text>
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              disabled={!paging.hasNext}
+              onPress={() => setPage(page + 1)}
+              className={`w-10 h-10 items-center justify-center rounded-xl ${
+                paging.hasNext ? "bg-primary-main" : "bg-gray-100"
+              }`}
+            >
+              <Ionicons name="chevron-forward" size={20} color="white" />
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
     </View>
   );
 }
