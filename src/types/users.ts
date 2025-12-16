@@ -8,6 +8,7 @@ export type User = {
   email: string;
   fullName: string;
   role: Role;
+  userId: number;
   profilePicture?: string | null;
   merchantProfile?: MerchantProfile | null;
   merchantStatus?: MerchantStatus | null;

@@ -6,6 +6,7 @@ import {
   FlatList,
   RefreshControl,
   Modal,
+  Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { getMerchantOrders } from "../../services/merchantOrder.service";
@@ -136,7 +137,9 @@ export default function OrderListScreen() {
   return (
     <View className="flex-1 bg-primary-bgmain px-4 pt-5">
       {/* Header */}
-      <Text className="text-3xl font-bold text-primary-main mb-4">Orders</Text>
+      <Text className="text-3xl font-bold text-primary-main pt-10 mb-4">
+        Orders
+      </Text>
 
       {/* Dropdown Filter */}
       <TouchableOpacity
@@ -204,11 +207,45 @@ export default function OrderListScreen() {
               item
             )} rounded-2xl p-5 mb-3 shadow-sm`}
           >
-            <View className="flex-row justify-between">
-              <Text className="text-lg font-bold text-primary-main">
-                {item.items[0]?.productName}
-              </Text>
+            {/* Row utama */}
+            <View className="flex-row justify-between items-start">
+              
+              {/* LEFT: Image + Info */}
+              <View className="flex-row flex-1">
+                <Image
+                  source={{
+                    uri: item.items[0]?.productImage
+                      ? item.items[0].productImage
+                      : "https://via.placeholder.com/80",
+                  }}
+                  className="w-14 h-14 rounded-lg bg-gray-200 mr-3"
+                />
 
+                <View className="flex-1">
+                  <Text
+                    className="text-lg font-bold text-primary-main"
+                    numberOfLines={1}
+                  >
+                    {item.items[0]?.productName}
+                  </Text>
+
+                  <Text className="text-primary-main font-semibold mt-1">
+                    Rp{item.totalPrice.toLocaleString("id-ID")}
+                  </Text>
+
+                  <Text className="text-secondary-textsecondary text-xs mt-1">
+                    {new Date(item.createdAt).toLocaleString("id-ID", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </Text>
+                </View>
+              </View>
+
+              {/* RIGHT: Status Badge */}
               <Text
                 className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusBadge(
                   item.status
@@ -218,28 +255,10 @@ export default function OrderListScreen() {
               </Text>
             </View>
 
-            <Text className="text-primary-main font-semibold mt-1">
-              Rp{item.totalPrice.toLocaleString("id-ID")}
-            </Text>
-
-            <Text className="text-secondary-textsecondary text-xs mt-1">
-              {new Date(item.createdAt).toLocaleString("id-ID", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </Text>
-
             {/* Badge tambahan untuk cancel/return request */}
             {item.customerCancelRequest && (
               <View className="flex-row items-center mt-2 bg-red-50 px-3 py-1 rounded-lg border border-red-200">
-                <Ionicons
-                  name="alert-circle-outline"
-                  size={14}
-                  color="#b91c1c"
-                />
+                <Ionicons name="alert-circle-outline" size={14} color="#b91c1c" />
                 <Text className="text-red-700 text-xs font-semibold ml-2">
                   Waiting Cancel Confirmation
                 </Text>
@@ -247,12 +266,8 @@ export default function OrderListScreen() {
             )}
 
             {item.customerReturnRequest && (
-              <View className="flex-row items-center mt-2 bg-yellow-50/2 px-3 py-1 rounded-lg border border-yellow-300">
-                <Ionicons
-                  name="refresh-circle-outline"
-                  size={14}
-                  color="#b45309"
-                />
+              <View className="flex-row items-center mt-2 bg-yellow-50 px-3 py-1 rounded-lg border border-yellow-300">
+                <Ionicons name="refresh-circle-outline" size={14} color="#b45309" />
                 <Text className="text-yellow-700 text-xs font-bold ml-2">
                   Waiting Return Confirmation
                 </Text>

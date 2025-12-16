@@ -14,6 +14,7 @@ export interface TransactionItemResponse {
   productName: string;
   price: number;
   quantity: number;
+  productImage: string;
 }
 
 export interface TransactionResponse {

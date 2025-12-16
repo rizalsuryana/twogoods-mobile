@@ -6,6 +6,7 @@ import {
   FlatList,
   ScrollView,
   RefreshControl,
+  Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { getMerchantOrders } from "../../services/merchantOrder.service";
@@ -66,7 +67,7 @@ export default function MerchantDashboardScreen() {
   );
 
   // Recent orders (2 terbaru)
-  const recent = sortedOrders.slice(0, 2);
+  const recent = sortedOrders.slice(0, 3);
 
   // Background card untuk request
   const getRequestBackground = (order: TransactionResponse) => {
@@ -110,7 +111,7 @@ export default function MerchantDashboardScreen() {
       }
     >
       {/* Header */}
-      <View className="flex-row mt-2 items-center mb-6">
+      <View className="flex-row mt-10 items-center mb-6">
         <Ionicons name="storefront-outline" size={28} color="#6C63FF" />
         <Text className="text-3xl font-bold text-primary-main ml-2">
           Dashboard
@@ -192,22 +193,55 @@ export default function MerchantDashboardScreen() {
             onPress={() => navigation.navigate("OrderDetail", { id: item.id })}
             className={`${getRequestBackground(
               item
-            )} rounded-2xl p-5 mb-3 shadow-sm`}
+            )} rounded-2xl p-4 mb-3 shadow-sm`}
           >
-            <View className="flex-row justify-between">
-              <Text className="text-lg font-bold text-primary-main">
-                {item.items[0]?.productName}
-              </Text>
+            {/* Row utama */}
+            <View className="flex-row justify-between items-start">
+              {/* LEFT: Image + Info */}
+              <View className="flex-row flex-1">
+                {/* Thumbnail */}
+                <Image
+                  source={{
+                    uri: item.items[0]?.productImage
+                      ? item.items[0].productImage
+                      : "https://via.placeholder.com/80",
+                  }}
+                  className="w-14 h-14 rounded-lg bg-gray-200 mr-3"
+                />
 
+                {/* Info produk */}
+                <View className="flex-1">
+                  <Text
+                    className="text-base font-bold text-primary-main"
+                    numberOfLines={1}
+                  >
+                    {item.items[0]?.productName}
+                  </Text>
+
+                  <Text className="text-primary-main font-semibold mt-1">
+                    Rp {item.totalPrice.toLocaleString("id-ID")}
+                  </Text>
+
+                  <Text className="text-secondary-textsecondary text-[11px] mt-1">
+                    {new Date(item.createdAt).toLocaleString("id-ID", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </Text>
+                </View>
+              </View>
+
+              {/* RIGHT: Status Badge */}
               <Text
-                className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                className={`px-3 py-1 rounded-full text-[10px] font-semibold ${
                   item.status === "COMPLETED"
                     ? "bg-green-100 text-green-700"
                     : item.status === "PENDING"
                     ? "bg-gray-100 text-gray-700"
-                    : item.status === "CANCELED"
-                    ? "bg-red-100 text-red-700"
-                    : item.status === "RETURNED"
+                    : item.status === "CANCELED" || item.status === "RETURNED"
                     ? "bg-red-100 text-red-700"
                     : "bg-yellow-100 text-yellow-700"
                 }`}
@@ -216,21 +250,8 @@ export default function MerchantDashboardScreen() {
               </Text>
             </View>
 
+            {/* Request Badge */}
             {getRequestBadge(item)}
-
-            <Text className="text-primary-main font-semibold mt-1">
-              Rp {item.totalPrice.toLocaleString("id-ID")}
-            </Text>
-
-            <Text className="text-secondary-textsecondary text-xs mt-1">
-              {new Date(item.createdAt).toLocaleString("id-ID", {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </Text>
           </TouchableOpacity>
         )}
       />
