@@ -1,24 +1,27 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { View, Text, ScrollView, TouchableOpacity } from "react-native";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  FlatList,
+  ScrollView,
+  RefreshControl,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { getMerchantOrders } from "../../services/merchantOrder.service";
 import { TransactionResponse } from "../../types/transaction";
-import { clearApiToken } from "../../services/api";
-import {
-  CommonActions,
-  useNavigation,
-  useFocusEffect,
-} from "@react-navigation/native";
-import { setLogout } from "../../store/slice/authSlice";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { useAppDispatch } from "../../store/hooks";
+import { clearApiToken } from "../../services/api";
+import { setLogout } from "../../store/slice/authSlice";
 
 export default function MerchantDashboardScreen() {
   const navigation: any = useNavigation();
   const dispatch = useAppDispatch();
 
   const [orders, setOrders] = useState<TransactionResponse[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
 
-  // Load orders from backend
   const loadOrders = async () => {
     try {
       const data = await getMerchantOrders();
@@ -28,47 +31,86 @@ export default function MerchantDashboardScreen() {
     }
   };
 
-  // Auto-refresh every time the screen is focused
   useFocusEffect(
     useCallback(() => {
       loadOrders();
     }, [])
   );
 
-  // Auto-refresh every 5 seconds
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadOrders();
+    setRefreshing(false);
+  };
+
   useEffect(() => {
     loadOrders();
-
-    const interval = setInterval(() => {
-      loadOrders();
-    }, 5000);
-
-    return () => clearInterval(interval);
   }, []);
 
-  const pending = orders.filter((o) => o.status === "PENDING");
-  const processing = orders.filter((o) =>
-    ["PAID", "SHIPPED"].includes(o.status)
+  // Sort orders by newest first
+  const sortedOrders = [...orders].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
-  const completed = orders.filter((o) => o.status === "COMPLETED");
-  const recent = orders.slice(0, 5);
 
-  const handleLogout = async () => {
-    await clearApiToken();
-    dispatch(setLogout());
+  // Grouping sesuai enum backend
+  const pending = sortedOrders.filter((o) => o.status === "PENDING");
 
-    navigation.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{ name: "Login" }],
-      })
-    );
+  const inProgress = sortedOrders.filter((o) =>
+    ["PAID", "PACKING", "SHIPPED", "DELIVERING"].includes(o.status)
+  );
+
+  const completed = sortedOrders.filter((o) => o.status === "COMPLETED");
+
+  const canceled = sortedOrders.filter((o) =>
+    ["CANCELED", "RETURNED"].includes(o.status)
+  );
+
+  // Recent orders (2 terbaru)
+  const recent = sortedOrders.slice(0, 2);
+
+  // Background card untuk request
+  const getRequestBackground = (order: TransactionResponse) => {
+    if (order.customerCancelRequest) return "bg-red-50";
+    if (order.customerReturnRequest) return "bg-yellow-50";
+    return "bg-white";
+  };
+
+  // Badge premium untuk request
+  const getRequestBadge = (order: TransactionResponse) => {
+    if (order.customerCancelRequest) {
+      return (
+        <View className="flex-row items-center mt-2 bg-red-50 px-3 py-1 rounded-lg border border-red-200">
+          <Ionicons name="alert-circle-outline" size={14} color="#b91c1c" />
+          <Text className="text-red-700 text-xs font-semibold ml-2">
+            Waiting Cancel Confirmation
+          </Text>
+        </View>
+      );
+    }
+
+    if (order.customerReturnRequest) {
+      return (
+        <View className="flex-row items-center mt-2 bg-yellow-50 px-3 py-1 rounded-lg border border-yellow-200">
+          <Ionicons name="refresh-circle-outline" size={14} color="#b45309" />
+          <Text className="text-yellow-700 text-xs font-semibold ml-2">
+            Waiting Return Confirmation
+          </Text>
+        </View>
+      );
+    }
+
+    return null;
   };
 
   return (
-    <ScrollView className="flex-1 bg-primary-bgmain px-5 pt-5">
+    <ScrollView
+      className="flex-1 bg-primary-bgmain px-5 pt-5"
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+    >
       {/* Header */}
-      <View className="flex-row items-center mb-6">
+      <View className="flex-row mt-2 items-center mb-6">
         <Ionicons name="storefront-outline" size={28} color="#6C63FF" />
         <Text className="text-3xl font-bold text-primary-main ml-2">
           Dashboard
@@ -76,80 +118,122 @@ export default function MerchantDashboardScreen() {
       </View>
 
       {/* Status Summary */}
-      <View className="flex-row justify-between mb-6">
+      <View className="flex-row flex-wrap justify-between mb-6">
         {/* Pending */}
-        <View className="flex-1 mx-1 bg-white rounded-2xl p-5 items-center shadow-sm">
-          <Ionicons name="time-outline" size={26} color="#6C63FF" />
-          <Text className="text-secondary-textsecondary text-[10px] mt-1 text-center">
-            Pending
-          </Text>
-          <Text className="text-3xl font-bold text-primary-main mt-1">
+        <View className="w-[48%] bg-white rounded-2xl p-4 mb-3 items-center shadow-sm">
+          <View className="flex-row items-center gap-1">
+            <Ionicons name="time-outline" size={20} color="#6C63FF" />
+            <Text className="text-secondary-textsecondary text-[10px]">
+              Pending
+            </Text>
+          </View>
+          <Text className="text-3xl font-bold text-primary-main mt-2">
             {pending.length}
           </Text>
         </View>
 
-        {/* Processing */}
-        <View className="flex-1 mx-1 bg-white rounded-2xl p-5 items-center shadow-sm">
-          <Ionicons name="cube-outline" size={26} color="#FACC15" />
-          <Text className="text-secondary-textsecondary text-[10px] mt-1 text-center">
-            In Progress
-          </Text>
-
-          <Text className="text-3xl font-bold text-yellow-500 mt-1">
-            {processing.length}
+        {/* In Progress */}
+        <View className="w-[48%] bg-white rounded-2xl p-4 mb-3 items-center shadow-sm">
+          <View className="flex-row items-center gap-1">
+            <Ionicons name="cube-outline" size={20} color="#FACC15" />
+            <Text className="text-secondary-textsecondary text-[10px]">
+              In Progress
+            </Text>
+          </View>
+          <Text className="text-3xl font-bold text-yellow-500 mt-2">
+            {inProgress.length}
           </Text>
         </View>
 
         {/* Completed */}
-        <View className="flex-1 mx-1 bg-white rounded-2xl p-5 items-center shadow-sm">
-          <Ionicons name="checkmark-done-outline" size={26} color="#22C55E" />
-          <Text className="text-secondary-textsecondary text-[1px] mt-1 text-center">
-            Completed
-          </Text>
-          <Text className="text-3xl font-bold text-green-600 mt-1">
+        <View className="w-[48%] bg-white rounded-2xl p-4 mb-3 items-center shadow-sm">
+          <View className="flex-row items-center gap-1">
+            <Ionicons name="checkmark-done-outline" size={20} color="#22C55E" />
+            <Text className="text-secondary-textsecondary text-[10px]">
+              Completed
+            </Text>
+          </View>
+          <Text className="text-3xl font-bold text-green-600 mt-2">
             {completed.length}
+          </Text>
+        </View>
+
+        {/* Canceled */}
+        <View className="w-[48%] bg-white rounded-2xl p-4 mb-3 items-center shadow-sm">
+          <View className="flex-row items-center gap-1">
+            <Ionicons name="close-circle-outline" size={20} color="#EF4444" />
+            <Text className="text-secondary-textsecondary text-[10px]">
+              Canceled
+            </Text>
+          </View>
+          <Text className="text-3xl font-bold text-red-500 mt-2">
+            {canceled.length}
           </Text>
         </View>
       </View>
 
       {/* Recent Orders */}
-      <Text className="text-xl font-bold text-primary-main mb-3">
-        Recent Orders
-      </Text>
+      <View className="flex-row justify-between items-center mb-3">
+        <Text className="text-xl font-bold text-primary-main">
+          Recent Orders
+        </Text>
 
-      {recent.map((item) => (
-        <TouchableOpacity
-          key={item.id}
-          onPress={() => navigation.navigate("OrderDetail", { id: item.id })}
-          className="bg-white rounded-2xl p-5 mb-3 shadow-sm"
-        >
-          <View className="flex-row justify-between">
-            <Text className="text-lg font-bold text-primary-main">
-              {item.items[0]?.productName}
-            </Text>
-
-            <Text
-              className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                item.status === "COMPLETED"
-                  ? "bg-green-100 text-green-700"
-                  : item.status === "PENDING"
-                  ? "bg-gray-100 text-gray-700"
-                  : "bg-yellow-100 text-yellow-700"
-              }`}
-            >
-              {item.status}
-            </Text>
-          </View>
-
-          <Text className="text-primary-main font-semibold mt-1">
-            Rp{item.totalPrice.toLocaleString("id-ID")}
-          </Text>
-
-          <Text className="text-secondary-textsecondary text-xs mt-1">
-            {new Date(item.createdAt).toLocaleString("id-ID")}
-          </Text>
+        <TouchableOpacity onPress={() => navigation.navigate("Order")}>
+          <Text className="text-primary-main font-semibold">See All</Text>
         </TouchableOpacity>
-      ))}
+      </View>
+
+      <FlatList
+        data={recent}
+        keyExtractor={(item) => item.id.toString()}
+        scrollEnabled={false}
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            onPress={() => navigation.navigate("OrderDetail", { id: item.id })}
+            className={`${getRequestBackground(
+              item
+            )} rounded-2xl p-5 mb-3 shadow-sm`}
+          >
+            <View className="flex-row justify-between">
+              <Text className="text-lg font-bold text-primary-main">
+                {item.items[0]?.productName}
+              </Text>
+
+              <Text
+                className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                  item.status === "COMPLETED"
+                    ? "bg-green-100 text-green-700"
+                    : item.status === "PENDING"
+                    ? "bg-gray-100 text-gray-700"
+                    : item.status === "CANCELED"
+                    ? "bg-red-100 text-red-700"
+                    : item.status === "RETURNED"
+                    ? "bg-red-100 text-red-700"
+                    : "bg-yellow-100 text-yellow-700"
+                }`}
+              >
+                {item.status}
+              </Text>
+            </View>
+
+            {getRequestBadge(item)}
+
+            <Text className="text-primary-main font-semibold mt-1">
+              Rp {item.totalPrice.toLocaleString("id-ID")}
+            </Text>
+
+            <Text className="text-secondary-textsecondary text-xs mt-1">
+              {new Date(item.createdAt).toLocaleString("id-ID", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </Text>
+          </TouchableOpacity>
+        )}
+      />
     </ScrollView>
   );
 }

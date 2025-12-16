@@ -1,9 +1,12 @@
 export type OrderStatus =
   | "PENDING"
   | "PAID"
+  | "PACKING"
   | "SHIPPED"
+  | "DELIVERING"
   | "COMPLETED"
-  | "CANCELED";
+  | "CANCELED"
+  | "RETURNED";
 
 export interface TransactionItemResponse {
   id: number;
@@ -23,5 +26,9 @@ export interface TransactionResponse {
   createdAt: string;
   updatedAt: string;
   midtransSnapResponse: any;
+  customerCancelRequest: boolean;
+  merchantCancelConfirm: boolean;
+  customerReturnRequest: boolean;
+  merchantReturnConfirm: boolean;
   items: TransactionItemResponse[];
 }
