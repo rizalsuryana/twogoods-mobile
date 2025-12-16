@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -40,9 +40,13 @@ const CATEGORY_GROUP_1: Category[] = [
 
 const CATEGORY_GROUP_2: Category[] = ["Shirt", "Pants", "Accessory"];
 
+// components
+
 export default function AddProductScreen() {
   const navigation: any = useNavigation();
   const { user } = useAppSelector((state) => state.auth);
+  // submited triggerd error
+  const [submitted, setSubmitted] = useState(false);
 
   const {
     control,
@@ -248,7 +252,7 @@ export default function AddProductScreen() {
     <SafeAreaView>
       <ScrollView className="p-4 bg-primary-bgmain">
         <Text className="text-3xl font-extrabold mb-6 text-primary-main">
-          Add Product
+          Add New Product
         </Text>
         {/* Name */}
         <Controller
@@ -277,7 +281,7 @@ export default function AddProductScreen() {
 
               {/* Input */}
               <TextInput
-                className={`bg-white p-3 rounded-md shadow-md border ${
+                className={`bg-white p-3 rounded-xl shadow-md border ${
                   error ? "border-red-500" : "border-transparent"
                 }`}
                 value={value}
@@ -321,7 +325,7 @@ export default function AddProductScreen() {
 
               {/* Input */}
               <TextInput
-                className={`bg-white p-3 rounded-md shadow-md border ${
+                className={`bg-white p-3 rounded-xl shadow-md border ${
                   error ? "border-red-500" : "border-transparent"
                 }`}
                 value={value}
@@ -365,7 +369,7 @@ export default function AddProductScreen() {
               </Text>
 
               <TextInput
-                className={`bg-white p-3 rounded-md shadow-md border ${
+                className={`bg-white p-3 rounded-xl shadow-md border ${
                   error ? "border-red-500" : "border-transparent"
                 }`}
                 value={value}
@@ -385,17 +389,21 @@ export default function AddProductScreen() {
         {/* GROUP 1 */}
         <Text
           className={`font-semibold mt-5 mb-2 ${
-            categoryGroup1Error ? "text-red-600" : "text-gray-700"
+            submitted && categoryGroup1Error ? "text-red-600" : "text-gray-700"
           }`}
         >
           Gender / Age{" "}
           <Text
-            className={categoryGroup1Error ? "text-gray-600" : "text-red-700"}
+            className={
+              submitted && categoryGroup1Error
+                ? "text-gray-600"
+                : "text-red-700"
+            }
           >
             *
           </Text>
         </Text>
-        {categoryGroup1Error && (
+        {submitted && categoryGroup1Error && (
           <Text className="text-red-600 text-xs mb-2">
             Please pick at least 1 option
           </Text>
@@ -406,7 +414,7 @@ export default function AddProductScreen() {
             <TouchableOpacity
               key={cat}
               onPress={() => toggleCategory(cat)}
-              className={`px-4 py-2 rounded-md border shadow-sm ${
+              className={`px-4 py-2 rounded-xl border shadow-sm ${
                 categories.includes(cat)
                   ? "bg-primary-main border-primary-main"
                   : "bg-gray-100 border-gray-300"
@@ -425,17 +433,21 @@ export default function AddProductScreen() {
         {/* GROUP 2 */}
         <Text
           className={`font-semibold mb-2 ${
-            categoryGroup2Error ? "text-red-600" : "text-gray-700"
+            submitted && categoryGroup2Error ? "text-red-600" : "text-gray-700"
           }`}
         >
           Item Type{" "}
           <Text
-            className={categoryGroup2Error ? "text-gray-600" : "text-red-700"}
+            className={
+              submitted && categoryGroup2Error
+                ? "text-gray-600"
+                : "text-red-700"
+            }
           >
             *
           </Text>
         </Text>
-        {categoryGroup2Error && (
+        {submitted && categoryGroup2Error && (
           <Text className="text-red-600 text-xs mb-2">
             Please pick at least 1 option
           </Text>
@@ -446,7 +458,7 @@ export default function AddProductScreen() {
             <TouchableOpacity
               key={cat}
               onPress={() => toggleCategory(cat)}
-              className={`px-4 py-2 rounded-md border shadow-sm ${
+              className={`px-4 py-2 rounded-xl border shadow-sm ${
                 categories.includes(cat)
                   ? "bg-primary-main border-primary-main"
                   : "bg-gray-100 border-gray-300"
@@ -485,7 +497,7 @@ export default function AddProductScreen() {
                   <TouchableOpacity
                     key={c}
                     onPress={() => onChange(c)}
-                    className={`px-5 py-2 rounded-md border shadow-sm ${
+                    className={`px-5 py-2 rounded-xl border shadow-sm ${
                       value === c
                         ? "bg-primary-main border-primary-main"
                         : "bg-gray-100 border-gray-300"
@@ -516,7 +528,11 @@ export default function AddProductScreen() {
           name="price"
           rules={{
             required: "Price is required",
-            validate: (v) => !isNaN(Number(v)) || "Price must be a number",
+            validate: (v) => {
+              if (!/^[0-9]+$/.test(v)) return "Price must be a valid number";
+              if (Number(v) <= 0) return "Price must be greater than 0";
+              return true;
+            },
           }}
           render={({ field: { value, onChange }, fieldState: { error } }) => (
             <>
@@ -526,17 +542,21 @@ export default function AddProductScreen() {
                 }`}
               >
                 Price{" "}
-                <Text className={error ? "text-gray-600" : "text-red-700"}>
+                <Text className={error ? "text-red-600" : "text-gray-700"}>
                   *
                 </Text>
               </Text>
 
               <TextInput
-                className={`bg-white p-3 rounded-md shadow-md border ${
+                className={`bg-white p-3 rounded-xl shadow-md border ${
                   error ? "border-red-500" : "border-transparent"
                 }`}
                 value={value}
-                onChangeText={onChange}
+                onChangeText={(text) => {
+                  // hanya allow angka
+                  const numeric = text.replace(/[^0-9]/g, "");
+                  onChange(numeric);
+                }}
                 keyboardType="numeric"
                 placeholder="Enter price"
               />
@@ -549,6 +569,7 @@ export default function AddProductScreen() {
             </>
           )}
         />
+
         {/* AI recommend */}
         <TouchableOpacity
           onPress={sugestPricehHanler}
@@ -557,10 +578,10 @@ export default function AddProductScreen() {
         >
           <View className="flex-row  mt-4 items-center justify-center bg-primary-main py-3 px-5 rounded-full shadow-md">
             <Text className="text-white font-bold text-base mr-2">
-              Suggest Price |
+              Suggest Price
             </Text>
 
-            <View className="bg-white/20 px-3 py-1 rounded-full">
+            <View className="bg-white/20 px-3 py-1 rounded-xl">
               <Text className="text-white font-semibold text-xs">
                 AI POWERED
               </Text>
@@ -605,14 +626,17 @@ export default function AddProductScreen() {
         </View>
         {/* Submit */}
         <TouchableOpacity
-          onPress={handleSubmit(onSubmitHandler)}
+          onPress={handleSubmit((data) => {
+            setSubmitted(true);
+            onSubmitHandler(data);
+          })}
           disabled={isSubmitting}
-          className={`bg-green-600 p-4 rounded-md shadow-md mb-10 ${
+          className={`bg-primary-main p-4 rounded-full shadow-md mb-10 ${
             isSubmitting ? "opacity-50" : "opacity-100"
           }`}
         >
           <Text className="text-white text-center font-bold text-lg">
-            {isSubmitting ? "Saving..." : "Create Product"}
+            {isSubmitting ? "Saving..." : "Add Product"}
           </Text>
         </TouchableOpacity>
       </ScrollView>
