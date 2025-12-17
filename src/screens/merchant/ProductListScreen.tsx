@@ -36,8 +36,8 @@ const AVAILABILITY_OPTIONS = [
 
 export default function ProductListScreen() {
   const navigation: any = useNavigation();
-  const { user } = useAppSelector((state) => state.auth);
-  const merchantId = Number(user?.userId ?? 0);
+  const me = useAppSelector((state) => state.auth.me);
+  const merchantId = me?.merchantProfile?.id ?? 0;
 
   const [products, setProducts] = useState<any[]>([]);
   const [paging, setPaging] = useState<any>(null);

@@ -29,7 +29,7 @@ export interface MerchantProfile {
   // KTP & verification
   nik: string;
   ktpPhoto: string | null;
-  isVerified: "ACCEPTED" | "PENDING" | "REJECTED";
+  isVerified: "ACCEPTED" | "PENDING" | "REJECTED" | "NEW";
   rejectReason: string | null;
 
   // Rating

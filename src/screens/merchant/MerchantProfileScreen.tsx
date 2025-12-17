@@ -23,6 +23,7 @@ export default function MerchantProfileScreen() {
   const dispatch = useAppDispatch();
   const me = useAppSelector((state) => state.auth.me);
 
+  // Refresh profile setiap screen dibuka
   useFocusEffect(
     useCallback(() => {
       const load = async () => {
@@ -61,8 +62,10 @@ export default function MerchantProfileScreen() {
 
   const merchant = me.merchantProfile;
 
+  // STATUS BADGE
   const renderStatus = () => {
     if (!merchant) return null;
+
     let bg = "bg-yellow-100";
     let text = "text-yellow-800";
     let label = "Pending Verification";
@@ -75,6 +78,10 @@ export default function MerchantProfileScreen() {
       bg = "bg-red-100";
       text = "text-red-800";
       label = "Verification Rejected";
+    } else if (merchant.isVerified === "NEW") {
+      bg = "bg-yellow-100";
+      text = "text-yellow-800";
+      label = "Awaiting Verification";
     }
 
     return (
@@ -90,6 +97,7 @@ export default function MerchantProfileScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ padding: 20, paddingBottom: 32 }}
       >
+        {/* HEADER */}
         <View className="flex-row justify-between items-center mb-6 mt-2">
           <Text className="text-2xl font-black text-primary-main">
             Merchant Profile
@@ -105,6 +113,7 @@ export default function MerchantProfileScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* PROFILE CARD */}
         <View className="bg-white rounded-3xl p-4 flex-row items-center shadow-sm border border-slate-100 mb-5">
           <View className="w-16 h-16 rounded-full bg-slate-200 items-center justify-center overflow-hidden mr-4">
             {me.profilePicture || merchant?.profilePicture ? (
@@ -120,6 +129,7 @@ export default function MerchantProfileScreen() {
               />
             )}
           </View>
+
           <View className="flex-1">
             <Text
               className="text-base font-bold text-slate-900"
@@ -130,8 +140,10 @@ export default function MerchantProfileScreen() {
             <Text className="text-[12px] text-slate-500" numberOfLines={1}>
               @{me.username} · {me.email}
             </Text>
+
             <View className="flex-row items-center mt-2 space-x-2">
               {renderStatus()}
+
               {merchant?.rating != null && (
                 <View className="flex-row items-center ml-2">
                   <Ionicons name="star" size={13} color="#FBBF24" />
@@ -144,34 +156,41 @@ export default function MerchantProfileScreen() {
           </View>
         </View>
 
+        {/* STORE DETAILS */}
         <View className="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 mb-5">
           <Text className="text-xs font-semibold text-slate-400 mb-3">
             STORE DETAILS
           </Text>
+
           <View className="mb-3">
             <Text className="text-[11px] text-slate-400 mb-1">Full Name</Text>
             <Text className="text-sm font-semibold text-slate-800">
               {merchant?.fullName ?? me.fullName}
             </Text>
           </View>
+
           <View className="mb-3">
             <Text className="text-[11px] text-slate-400 mb-1">Location</Text>
             <Text className="text-sm font-semibold text-slate-800">
               {merchant?.location ?? "-"}
             </Text>
           </View>
+
           <View className="mb-3">
             <Text className="text-[11px] text-slate-400 mb-1">Email</Text>
             <Text className="text-sm font-semibold text-slate-800">
               {merchant?.email ?? me.email}
             </Text>
           </View>
+
           <View className="mb-3">
             <Text className="text-[11px] text-slate-400 mb-1">NIK</Text>
             <Text className="text-sm font-mono text-slate-800">
               {merchant?.nik ?? "-"}
             </Text>
           </View>
+
+          {/* BUTTONS */}
           <View className="mt-2 flex-row">
             <TouchableOpacity
               onPress={() =>
@@ -185,6 +204,7 @@ export default function MerchantProfileScreen() {
                 Edit Store Profile
               </Text>
             </TouchableOpacity>
+
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate("EditUserProfile", {
@@ -204,6 +224,7 @@ export default function MerchantProfileScreen() {
               </Text>
             </TouchableOpacity>
           </View>
+
           <TouchableOpacity
             onPress={() =>
               navigation.navigate("ChangePassword", { userId: me.id })
@@ -216,13 +237,16 @@ export default function MerchantProfileScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* VERIFICATION SECTION */}
         {merchant?.isVerified !== "ACCEPTED" && (
           <View className="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 mb-5">
             <Text className="text-xs font-semibold text-slate-400 mb-3">
               VERIFICATION
             </Text>
+
             <View className="mb-3">
               <Text className="text-[11px] text-slate-400 mb-1">KTP Photo</Text>
+
               {merchant?.ktpPhoto ? (
                 <Image
                   source={{ uri: merchant.ktpPhoto }}
@@ -238,6 +262,7 @@ export default function MerchantProfileScreen() {
                 </View>
               )}
             </View>
+
             <TouchableOpacity
               onPress={() => navigation.navigate("UploadKtp")}
               className="mt-3 bg-slate-900 py-3 rounded-2xl items-center flex-row justify-center"
