@@ -1,24 +1,36 @@
 import { CategoryType, ConditionType } from "./utils.type";
 
-export type Product = {
+export type ProductCondition = "NEW" | "USED";
+
+export type Category =
+  | "Baby"
+  | "Child"
+  | "Unisex"
+  | "Men"
+  | "Women"
+  | "Shirt"
+  | "Pants"
+  | "Accessory";
+
+export interface Product {
   id: number;
   merchantId: number;
   name: string;
   description: string;
   price: number;
-  categories: CategoryType[];
+  categories: Category[];
   color: string;
   condition: ConditionType;
   images: ProductImage[];
   available: boolean;
-};
+}
 
 export type ProductImage = {
   id: number;
   imageUrl: string;
 };
 
-export type ProductResponse = {
+export interface ProductResponse {
   data: Product[];
   last: boolean;
   totalPages: number;
@@ -28,9 +40,9 @@ export type ProductResponse = {
   first: boolean;
   numberOfElements: number;
   empty: boolean;
-};
+}
 
-export type ProductParams = {
+export interface ProductParams {
   page?: number;
   pageSize?: number;
   sortDir?: "asc" | "desc";
@@ -40,4 +52,4 @@ export type ProductParams = {
   maxPrice?: number;
   condition?: ConditionType;
   isAvaiable?: boolean;
-};
+}

@@ -340,7 +340,7 @@ export default function ProductDetailScreen({
                     <View className="flex-row items-center gap-1">
                       <Ionicons name="star" color={"#FFD700"} size={20} />
                       <Text className="text-sm font-semibold text-primary-textprimary">
-                        {merchant?.rating.toFixed(1)} ({merchant?.totalReviews}{" "}
+                        {merchant?.rating!.toFixed(1)} ({merchant?.totalReviews}{" "}
                         review)
                       </Text>
                     </View>

@@ -65,8 +65,15 @@ export default function LoginScreen({ navigation }: LoginProps) {
       dispatch(setLoading(true));
       const response = await login(data, whoIs);
 
-      const { user } = response;
-      dispatch(setLogin({ user }));
+      const { user, accessToken } = response;
+
+      dispatch(
+        setLogin({
+          token: accessToken,
+          role: user.role,
+          me: user,
+        })
+      );
     } catch (error: any) {
       const errorMsg = getLoginErrorMsg(error);
       dispatch(setError(errorMsg));

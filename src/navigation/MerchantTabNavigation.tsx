@@ -28,22 +28,19 @@ export default function MerchantTabNavigator() {
         tabBarIcon: ({ color, size }) => {
           let iconName: any = "home-outline";
 
-          if (route.name === "MerchantDashboard") iconName = "home-outline";
-          if (route.name === "ProductList") iconName = "cube-outline";
-          if (route.name === "OrderList") iconName = "receipt-outline";
-          if (route.name === "MerchantProfile") iconName = "person-outline";
+          if (route.name === "Dashboard") iconName = "home-outline";
+          if (route.name === "Products") iconName = "cube-outline";
+          if (route.name === "Order") iconName = "receipt-outline";
+          if (route.name === "Profile") iconName = "person-outline";
 
           return <Ionicons name={iconName} size={22} color={color} />;
         },
       })}
     >
-      <Tab.Screen
-        name="MerchantDashboard"
-        component={MerchantDashboardScreen}
-      />
-      <Tab.Screen name="ProductList" component={ProductListScreen} />
-      <Tab.Screen name="OrderList" component={OrderListScreen} />
-      <Tab.Screen name="MerchantProfile" component={MerchantProfileScreen} />
+      <Tab.Screen name="Dashboard" component={MerchantDashboardScreen} />
+      <Tab.Screen name="Products" component={ProductListScreen} />
+      <Tab.Screen name="Order" component={OrderListScreen} />
+      <Tab.Screen name="Profile" component={MerchantProfileScreen} />
     </Tab.Navigator>
   );
 }

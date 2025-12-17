@@ -1,3 +1,18 @@
+import { CustomerProfile, MerchantProfile } from "./users";
+
+export type User = {
+  userId: string;
+  role: Role;
+  email: string;
+  name: string;
+  fullName: string;
+  profilePicture: string | null;
+  location: string | null;
+
+  merchantProfile?: MerchantProfile | null;
+  customerProfile?: CustomerProfile | null;
+};
+
 export type LoginForm = {
   email: string;
   password: string;
@@ -14,14 +29,14 @@ export type RegisterForm = {
   nik?: string;
 };
 
-export type User = {
-  userId: string;
-  role: Role;
-  email: string;
-  name: string;
-  profilePicture: string;
-  location: string;
-};
+// export type User = {
+//   userId: string;
+//   role: Role;
+//   email: string;
+//   name: string;
+//   profilePicture: string;
+//   location: string;
+// };
 
 export type LoginResponse = {
   accessToken: string;
