@@ -7,7 +7,21 @@ export async function login(
   theRole: "customer" | "merchant"
 ): Promise<LoginResponse> {
   const res = await api.post("/auth/login", credentials);
-  const { accessToken, user, tokenType } = res.data.data;
+  console.log("DEBUG LOGIN RESPONSE:", JSON.stringify(res.data, null, 2));
+
+  const data = res?.data?.data;
+  if (!data) {
+    console.log("DEBUG LOGIN RESPONSE:", res.data);
+    throw new Error("Login failed: missing data field in response");
+  }
+
+  if (!data.user) {
+    console.log("DEBUG LOGIN RESPONSE:", res.data);
+    throw new Error("Login failed: user object missing in response");
+  }
+
+  const { accessToken, user, tokenType } = data;
+  console.log("USER LOGIN DATA:", JSON.stringify(user, null, 2));
 
   if (user.role === "ROLE_CUSTOMER") user.role = "customer";
   if (user.role === "ROLE_MERCHANT") user.role = "merchant";
@@ -21,7 +35,7 @@ export async function login(
   await storage.saveToken(`${tokenType} ${accessToken}`);
   await storage.saveUser(user);
 
-  return res.data.data;
+  return data;
 }
 
 export async function logout(): Promise<void> {
@@ -56,5 +70,11 @@ export async function register(
 
   const resLogin = await api.post("auth/login", dataLogin);
 
-  return resLogin.data.data;
+  const data = resLogin?.data?.data;
+  if (!data) {
+    // console.log("DEBUG REGISTER LOGIN RESPONSE:", resLogin.data);
+    throw new Error("Register succeeded but login failed: missing data");
+  }
+
+  return data;
 }

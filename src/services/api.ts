@@ -7,7 +7,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Alert } from "react-native";
 
 export const api = axios.create({
-  baseURL: API_BASE_URL || "http://localhost:8080/api/v1",
+  baseURL:
+    API_BASE_URL || "https://nutant-pottiest-karie.ngrok-free.dev/api/v1",
   headers: {
     "Content-Type": "application/json",
   },
