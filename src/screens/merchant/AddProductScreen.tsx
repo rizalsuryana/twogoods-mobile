@@ -34,7 +34,7 @@ const CATEGORY_GROUP_2: Category[] = ["Shirt", "Pants", "Accessory"];
 
 export default function AddProductScreen() {
   const navigation: any = useNavigation();
-  const { user } = useAppSelector((state) => state.auth);
+  const me = useAppSelector((state) => state.auth.me);
   const [submitted, setSubmitted] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -68,7 +68,7 @@ export default function AddProductScreen() {
     categories.length >= 2 &&
     watchAll.condition !== null;
 
-  if (user?.merchantStatus !== "ACCEPTED") {
+  if (me?.merchantProfile?.isVerified !== "ACCEPTED") {
     return (
       <View className="flex-1 items-center justify-center bg-primary-bgmain px-8">
         <View className="bg-white p-8 rounded-[40px] items-center shadow-sm border border-slate-100">

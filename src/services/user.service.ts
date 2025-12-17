@@ -1,10 +1,12 @@
 import { api } from "./api";
 import { MeResponse } from "../types/users";
 
-// GET /users/me
-export const getMe = async (): Promise<MeResponse> => {
+//*new
+import { User } from "../types/users";
+// editted
+export const getMe = async (): Promise<User> => {
   const res = await api.get("/users/me");
-  return res.data.data as MeResponse;
+  return res.data.data as User;
 };
 
 // UPDATE USER (username, email, fullName)

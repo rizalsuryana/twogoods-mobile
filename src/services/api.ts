@@ -3,7 +3,6 @@ import { storage } from "../utils/storage";
 import { API_BASE_URL } from "@env";
 import { store } from "../store/store";
 import { setLogout } from "../store/slice/authSlice";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Alert } from "react-native";
 
 export const api = axios.create({
@@ -15,19 +14,14 @@ export const api = axios.create({
   timeout: 10000,
 });
 
+// ONLY ONE INTERCEPTOR
 api.interceptors.request.use(
   async (config) => {
     const token = await storage.getToken();
-    api.defaults.headers.common["Authorization"] = `${token}`;
-
-    if (token) {
-      config.headers.Authorization = `${token}`;
-    }
+    if (token) config.headers.Authorization = token;
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
 let isTokenExpired = false;
