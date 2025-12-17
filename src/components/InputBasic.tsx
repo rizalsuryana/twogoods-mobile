@@ -22,6 +22,8 @@ interface InputProps extends TextInputProps {
   labelButton?: string;
   labelButtonColor?: string;
   buttonOnPress?: () => void;
+  returnKeyType?: "done" | "search" | "go" | "next" | "send";
+  onSubmitEditing?: () => void;
 }
 
 function InputBasic(
@@ -39,6 +41,8 @@ function InputBasic(
     labelButton,
     labelButtonColor,
     readOnly,
+    returnKeyType,
+    onSubmitEditing,
     ...props
   }: InputProps,
   ref: React.Ref<TextInput>
@@ -70,6 +74,8 @@ function InputBasic(
         placeholderTextColor="#d1d5db"
         className="flex-1 text-base text-primary-textprimary"
         onFocus={props.onFocus}
+        returnKeyType={returnKeyType}
+        onSubmitEditing={onSubmitEditing}
       />
       {isButton && (
         <Button

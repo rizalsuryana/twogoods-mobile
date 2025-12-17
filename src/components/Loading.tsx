@@ -9,7 +9,7 @@ export default function Loading() {
         style={{ width: 200, resizeMode: "contain" }}
       />
       <View className="absolute bottom-16">
-        <ActivityIndicator color="#fff" size={60} />
+        <ActivityIndicator color="#fff" size={35} />
       </View>
     </View>
   );

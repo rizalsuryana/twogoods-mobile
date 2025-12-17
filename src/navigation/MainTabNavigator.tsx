@@ -9,6 +9,7 @@ import AiRecomScreen from "../screens/home/AiRecomScreen";
 import WistlistScreen from "../screens/customer/WistlistScreen";
 import TransactionScreen from "../screens/transaction/TransactionScreen";
 import React from "react";
+import HistoryScreen from "../screens/transaction/HistoryScreen";
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -25,10 +26,8 @@ export default function MainTabNavigator() {
 
           if (route.name === "Home") {
             iconName = focused ? "home" : "home-outline";
-          } else if (route.name === "Wistlist") {
-            iconName = focused ? "heart" : "heart-outline";
-          } else if (route.name === "AIGenerate") {
-            iconName = focused ? "terminal" : "terminal-outline";
+          } else if (route.name === "History") {
+            iconName = focused ? "receipt" : "receipt-outline";
           } else if (route.name === "Transaction") {
             iconName = focused ? "newspaper" : "newspaper-outline";
           } else if (route.name === "Profile") {
@@ -39,10 +38,17 @@ export default function MainTabNavigator() {
         },
       })}
     >
-      <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Wistlist" component={WistlistScreen} />
-      <Tab.Screen name="AIGenerate" component={AiRecomScreen} />
+      <Tab.Screen
+        name="Home"
+        component={HomeScreen}
+        listeners={({ navigation }) => ({
+          tabPress: () => {
+            navigation.navigate("Home", { reset: true });
+          },
+        })}
+      />
       <Tab.Screen name="Transaction" component={TransactionScreen} />
+      <Tab.Screen name="History" component={HistoryScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );

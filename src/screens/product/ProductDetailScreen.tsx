@@ -30,7 +30,7 @@ import { MerchantProfile } from "../../types/users";
 import { getInitialsName } from "../../utils/helper";
 import { RootState } from "../../store/store";
 import { addToCart, getCart } from "../../services/cart.service";
-import { addItem, setCart } from "../../store/slice/cartSlice";
+import { CartItems, setCart } from "../../store/slice/cartSlice";
 
 type ViewableItemsChangedParams = {
   viewableItems: ViewToken[];
@@ -57,6 +57,9 @@ export default function ProductDetailScreen({
 
   type MerchantInfo = Omit<MerchantProfile, "products">;
   const [merchant, setMerchant] = useState<MerchantInfo | null>(null);
+  const { items, totalItems } = useAppSelector(
+    (state: RootState) => state.cart
+  );
 
   const viewConfigRef = useRef({
     viewAreaCoveragePercentThreshold: 90,
@@ -102,7 +105,6 @@ export default function ProductDetailScreen({
 
   useEffect(() => {
     fetchProduct(productId!);
-    loadCart();
   }, [productId]);
 
   useEffect(() => {
@@ -121,7 +123,8 @@ export default function ProductDetailScreen({
     try {
       dispatch(setLoading(true));
       const res = await addToCart(productId!);
-      dispatch(addItem(res));
+
+      dispatch(setCart(res));
     } catch (error: any) {
       if (error.response) {
         const msgErr =
@@ -369,7 +372,6 @@ export default function ProductDetailScreen({
             color: `${colors.primaryMain}`,
           }}
           sizeIcon={22}
-          loading={isLoading}
         />
         <Button
           className="w-48 bg-primary-main"

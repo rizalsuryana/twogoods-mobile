@@ -34,4 +34,10 @@ export type ProductParams = {
   page?: number;
   pageSize?: number;
   sortDir?: "asc" | "desc";
+  search?: string;
+  categories?: CategoryType[];
+  minPrice?: number;
+  maxPrice?: number;
+  condition?: ConditionType;
+  isAvaiable?: boolean;
 };

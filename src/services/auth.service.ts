@@ -7,16 +7,13 @@ export async function login(
   theRole: "customer" | "merchant"
 ): Promise<LoginResponse> {
   const res = await api.post("/auth/login", credentials);
-  console.log("DEBUG LOGIN RESPONSE:", JSON.stringify(res.data, null, 2));
 
   const data = res?.data?.data;
   if (!data) {
-    console.log("DEBUG LOGIN RESPONSE:", res.data);
     throw new Error("Login failed: missing data field in response");
   }
 
   if (!data.user) {
-    console.log("DEBUG LOGIN RESPONSE:", res.data);
     throw new Error("Login failed: user object missing in response");
   }
 
