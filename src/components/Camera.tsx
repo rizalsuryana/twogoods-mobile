@@ -1,8 +1,7 @@
-import React from "react";
 import { CameraType, CameraView, useCameraPermissions } from "expo-camera";
-import { useEffect, useRef, useState } from "react";
 import * as ImagePicker from "expo-image-picker";
-import { Text, TouchableOpacity, View} from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Text, TouchableOpacity, View } from "react-native";
 
 type CameraComponentProps = {
   onCapture: (file: FormData) => void;
@@ -112,3 +111,34 @@ export default function CameraComponent({
     </View>
   );
 }
+
+/*
+Penggunaan : 
+const [photoUri, setPhotoUri] = useState<string | null>(null);
+const handleUpload = async (formData: FormData) => {
+//Bisa pakai handler dari service, dengan payload formData
+    await axios.post("http://localhost:8080/upload", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+
+
+    const uri = formData.get("file") as any;
+    setPhotoUri(uri.uri);
+
+    return (
+    //Kalau ada gambarnya akan ditampilkan
+        {photoUri ? (
+            <View className="flex-1">
+                <Image source={{ uri: photoUri }} className="flex-1" />
+                <TouchableOpacity
+                    className="absolute bottom-10 self-center rounded-full bg-black/70 px-6 py-3"
+                    onPress={() => setPhotoUri(null)}  
+                >
+                    <Text className="text-white">Retake / Select Again</Text>
+                </TouchableOpacity>
+            </View>
+      ) : (
+        <CameraGalleryComponent onCapture={handleUpload} />
+      )})
+  };
+*/

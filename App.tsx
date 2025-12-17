@@ -5,7 +5,6 @@ import { store } from "./src/store/store";
 import Root from "./Root";
 import { useEffect, useState } from "react";
 import * as Font from "expo-font";
-import Camera from "./src/components/Camera"
 
 export default function App() {
   const [loaded, setLoaded] = useState(false);
@@ -32,7 +31,7 @@ export default function App() {
 
   return (
     <Provider store={store}>
-      <Camera />
+      <Root />
     </Provider>
   );
 }
