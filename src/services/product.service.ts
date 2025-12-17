@@ -53,11 +53,9 @@ export async function getProductsWithCategory(params: ProductParams = {}) {
       size: pageSize,
       sortDir,
       isAvailable: true,
-      categories,
+      categories: categories,
     },
   });
-
-  console.log("ini res : ", res.data.data);
 
   return res.data.data;
 }

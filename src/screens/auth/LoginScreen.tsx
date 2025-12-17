@@ -49,7 +49,7 @@ export default function LoginScreen({ navigation }: LoginProps) {
   // Redirect user after login based on role
   useEffect(() => {
     if (isLogin) {
-      if (role === "merchant") {
+      if (role === "MERCHANT") {
         navigation.replace("MerchantStack", undefined);
       } else {
         navigation.replace("MainStack", undefined);

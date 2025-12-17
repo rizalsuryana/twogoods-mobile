@@ -157,7 +157,7 @@ export default function MerchantProductScreen({
             <View className="flex-row items-center gap-1">
               <Ionicons name="star" color={"#FFD700"} size={15} />
               <Text className="text-sm text-white">
-                {merchantDetail?.rating.toFixed(1)} (
+                {merchantDetail?.rating!.toFixed(1)} (
                 {merchantDetail?.totalReviews} review)
               </Text>
             </View>
@@ -198,7 +198,7 @@ export default function MerchantProductScreen({
                   }
                 >
                   <View
-                    className="relative bg-white h-60 w-52 rounded-xl"
+                    className="relative bg-white border border-primary-border h-60 w-52 rounded-xl"
                     style={{
                       shadowColor: "#000",
                       shadowOpacity: 0.08,

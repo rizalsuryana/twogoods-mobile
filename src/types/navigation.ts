@@ -56,6 +56,10 @@ export type TransactionProps = BottomTabScreenProps<
 export type ProfileProps = BottomTabScreenProps<MainTabParamList, "Profile">;
 
 export type CartProps = NativeStackScreenProps<MainStackParamList, "Cart">;
+export type CheckoutProps = NativeStackScreenProps<
+  MainStackParamList,
+  "Checkout"
+>;
 export type MainProps = NativeStackScreenProps<MainStackParamList, "MainTabs">;
 export type SearchPropsScreen = NativeStackScreenProps<
   MainStackParamList,

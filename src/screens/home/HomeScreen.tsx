@@ -85,7 +85,14 @@ export default function HomeScreen({ navigation, route }: HomeProps) {
       dispatch(setLoadingMore(true));
 
       if (activeCategory) {
-        await handleOnCategory(activeCategory, page);
+        const res = await getProductsWithCategory({
+          page,
+          pageSize: 10,
+          categories: activeCategory ? [activeCategory] : undefined,
+        });
+
+        setProducts((prev) => (page === 0 ? res : [...prev, ...res]));
+        setPage((p) => p + 1);
       } else {
         await fetchProducts(page);
       }
@@ -167,21 +174,17 @@ export default function HomeScreen({ navigation, route }: HomeProps) {
     }
   };
 
-  const handleOnCategory = async (
-    value: CategoryType,
-    pageNum: number = 0,
-    isRefresh: boolean = false
-  ) => {
-    if (isLoading || isRefreshing || isLoadingMore) return;
+  const handleOnCategory = async (value: CategoryType, pageNum: number = 0) => {
+    if (isLoading) return;
     try {
-      if (!isRefreshing && !isRefresh && pageNum === 0) {
-        dispatch(setLoading(true));
-      }
+      dispatch(setLoading(true));
+      dispatch(clearError());
 
-      if (isRefresh) {
-        dispatch(setRefreshing(true));
-        dispatch(clearError());
-      }
+      setActiveCategory(value);
+
+      setPage(0);
+      setHasMore(true);
+      setProducts([]);
 
       const res = await getProductsWithCategory({
         page: pageNum,
@@ -189,20 +192,12 @@ export default function HomeScreen({ navigation, route }: HomeProps) {
         categories: value ? [value] : undefined,
       });
 
-      console.log(res);
-
-      if (isRefresh) {
-        setProducts(res);
-      } else {
-        setProducts((prev) => (pageNum === 0 ? res : [...prev, ...res]));
-      }
-
+      setProducts(res);
       setHasMore(!res.last);
       setPage(pageNum + 1);
-      setActiveCategory(value);
     } catch (error: any) {
       console.log("Error : ", error);
-      dispatch(setError("Failed to load products"));
+      dispatch(setError("Failed to load product"));
     } finally {
       dispatch(setLoading(false));
       dispatch(setRefreshing(false));
@@ -352,7 +347,7 @@ export default function HomeScreen({ navigation, route }: HomeProps) {
                       }
                     >
                       <View
-                        className="relative bg-white h-72 w-52 rounded-xl"
+                        className="relative bg-white border border-primary-border h-72 w-52 rounded-xl"
                         style={{
                           shadowColor: "#000",
                           shadowOpacity: 0.08,

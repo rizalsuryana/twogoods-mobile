@@ -56,7 +56,6 @@ export default function CartScreen({ navigation }: CartProps) {
 
       const res = await getCart();
       dispatch(setCart(res));
-      // console.log("ini res :", res);
     } catch (error: any) {
       console.log("erros : ", error);
       dispatch(setError("Failed to load cart"));
@@ -115,7 +114,14 @@ export default function CartScreen({ navigation }: CartProps) {
   };
 
   const handleToCheckout = async () => {
-    console.log("ini masuk");
+    if (cartItemIds.length === 0) {
+      Alert.alert(
+        "Checkout is unavailable",
+        "Please select at least one item before proceeding to checkout."
+      );
+    } else {
+      navigation.navigate("Checkout");
+    }
   };
 
   const handleToHome = () => {
@@ -170,7 +176,7 @@ export default function CartScreen({ navigation }: CartProps) {
               renderItem={({ item }) => {
                 return (
                   <View
-                    className="flex w-full px-5 py-3 bg-white"
+                    className="flex w-full py-5 bg-white px-7"
                     style={{
                       shadowColor: "#000",
                       shadowOpacity: 0.08,
