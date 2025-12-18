@@ -66,8 +66,10 @@ const getStatusIcon = (status: string) => {
 };
 
 const getRequestBackground = (order: TransactionResponse) => {
-  if (order.customerCancelRequest) return "bg-red-50 border-red-100";
-  if (order.customerReturnRequest) return "bg-yellow-50 border-yellow-100";
+  if (order.customerCancelRequest && order.status !== "CANCELED")
+    return "bg-red-50 border-red-100";
+  if (order.customerReturnRequest && order.status !== "RETURNED")
+    return "bg-yellow-50 border-yellow-100";
   return "bg-white border-gray-100";
 };
 
@@ -108,12 +110,20 @@ export default function OrderListScreen() {
     }
   };
 
+  // FIXED FILTER
   const applyFilter = (status: string, source = orders) => {
     if (status === "ALL") return setFiltered(source);
+
     if (status === "WAITING_CANCEL")
-      return setFiltered(source.filter((o) => o.customerCancelRequest));
+      return setFiltered(
+        source.filter((o) => o.customerCancelRequest && o.status !== "CANCELED")
+      );
+
     if (status === "WAITING_RETURN")
-      return setFiltered(source.filter((o) => o.customerReturnRequest));
+      return setFiltered(
+        source.filter((o) => o.customerReturnRequest && o.status !== "RETURNED")
+      );
+
     setFiltered(source.filter((o) => o.status === status));
   };
 
@@ -176,12 +186,7 @@ export default function OrderListScreen() {
         className="flex-row items-center justify-between bg-white border border-gray-100 rounded-2xl px-4 py-4 mb-4 shadow-sm shadow-gray-200/50"
       >
         <View className="flex-row items-center">
-          <Ionicons
-            name="filter-outline"
-            size={16}
-            color="#6B7280"
-            className="mr-2"
-          />
+          <Ionicons name="filter-outline" size={16} color="#6B7280" />
           <Text className="text-primary-main font-bold ml-2">
             {selectedStatus}
           </Text>
@@ -200,6 +205,7 @@ export default function OrderListScreen() {
             <Text className="text-lg font-bold text-primary-main mb-4 px-2">
               Filter Status
             </Text>
+
             {ORDER_STATUS.map((status) => {
               const active = selectedStatus === status;
               return (
@@ -251,7 +257,6 @@ export default function OrderListScreen() {
             )} rounded-[24px] p-5 mb-4 border shadow-sm shadow-gray-200/50`}
           >
             <View className="flex-row items-start">
-              {/* Gambar Produk */}
               <Image
                 source={{
                   uri: item.items[0]?.productImage
@@ -261,7 +266,6 @@ export default function OrderListScreen() {
                 className="w-16 h-16 rounded-2xl bg-gray-100 mr-4"
               />
 
-              {/* Info Produk & Status Rata Atas */}
               <View className="flex-1">
                 <View className="flex-row justify-between items-start mb-1">
                   <Text
@@ -271,7 +275,6 @@ export default function OrderListScreen() {
                     {item.items[0]?.productName}
                   </Text>
 
-                  {/* Status Badge di Kanan Atas sejajar Nama */}
                   <View
                     className={`px-2 py-0.5 rounded-md ${getStatusBadge(
                       item.status
@@ -305,34 +308,22 @@ export default function OrderListScreen() {
               </View>
             </View>
 
-            {/* Indikator Request (jika ada) */}
-            {(item.customerCancelRequest || item.customerReturnRequest) && (
-              <View
-                className={`flex-row items-center mt-4 px-3 py-2 rounded-xl border ${
-                  item.customerCancelRequest
-                    ? "bg-red-100/30 border-red-100"
-                    : "bg-yellow-100/30 border-yellow-100"
-                }`}
-              >
-                <Ionicons
-                  name={
-                    item.customerCancelRequest
-                      ? "alert-circle"
-                      : "refresh-circle"
-                  }
-                  size={14}
-                  color={item.customerCancelRequest ? "#b91c1c" : "#b45309"}
-                />
-                <Text
-                  className={`text-[10px] font-bold ml-2 ${
-                    item.customerCancelRequest
-                      ? "text-red-700"
-                      : "text-yellow-700"
-                  }`}
-                >
-                  {item.customerCancelRequest
-                    ? "Waiting Cancel Confirmation"
-                    : "Waiting Return Confirmation"}
+            {/* CANCEL REQUEST INDICATOR */}
+            {item.customerCancelRequest && item.status !== "CANCELED" && (
+              <View className="flex-row items-center mt-4 px-3 py-2 rounded-xl border bg-red-100/30 border-red-100">
+                <Ionicons name="alert-circle" size={14} color="#b91c1c" />
+                <Text className="text-[10px] font-bold ml-2 text-red-700">
+                  Waiting Cancel Confirmation
+                </Text>
+              </View>
+            )}
+
+            {/* RETURN REQUEST INDICATOR */}
+            {item.customerReturnRequest && item.status !== "RETURNED" && (
+              <View className="flex-row items-center mt-4 px-3 py-2 rounded-xl border bg-yellow-100/30 border-yellow-100">
+                <Ionicons name="refresh-circle" size={14} color="#b45309" />
+                <Text className="text-[10px] font-bold ml-2 text-yellow-700">
+                  Waiting Return Confirmation
                 </Text>
               </View>
             )}

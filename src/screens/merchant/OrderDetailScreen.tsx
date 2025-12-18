@@ -102,7 +102,7 @@ export default function OrderDetailScreen({ route, navigation }: any) {
         className="flex-1 bg-slate-50"
       >
         <View className="p-5">
-          {/* ORDER ID & DATE */}
+          {/* ORDER ID */}
           <View className="flex-row justify-between items-center mb-5">
             <View>
               <Text className="text-[10px] font-bold text-slate-400 tracking-widest uppercase">
@@ -124,6 +124,7 @@ export default function OrderDetailScreen({ route, navigation }: any) {
             <Text className="text-[10px] font-bold text-slate-400 tracking-widest uppercase mb-4">
               Customer Information
             </Text>
+
             <View className="flex-row items-center mb-5">
               <View className="w-14 h-14 rounded-2xl bg-indigo-50 items-center justify-center overflow-hidden mr-4">
                 {order.customer.profilePicture ? (
@@ -135,6 +136,7 @@ export default function OrderDetailScreen({ route, navigation }: any) {
                   <Ionicons name="person" size={28} color="#4f46e5" />
                 )}
               </View>
+
               <View>
                 <Text className="text-base font-bold text-slate-900">
                   {order.customer.fullName}
@@ -147,23 +149,18 @@ export default function OrderDetailScreen({ route, navigation }: any) {
 
             <View className="flex-row border-t border-slate-50 pt-4">
               <View className="flex-1">
-                <View className="flex-row items-center mb-1">
-                  <Ionicons name="call-outline" size={14} color="#64748b" />
-                  <Text className="text-[11px] font-bold text-slate-400 ml-1">
-                    PHONE
-                  </Text>
-                </View>
+                <Text className="text-[11px] font-bold text-slate-400">
+                  PHONE
+                </Text>
                 <Text className="text-xs font-semibold text-slate-700">
                   {order.customer.phoneNumber || "-"}
                 </Text>
               </View>
+
               <View className="flex-1 ml-2">
-                <View className="flex-row items-center mb-1">
-                  <Ionicons name="location-outline" size={14} color="#64748b" />
-                  <Text className="text-[11px] font-bold text-slate-400 ml-1">
-                    LOCATION
-                  </Text>
-                </View>
+                <Text className="text-[11px] font-bold text-slate-400">
+                  LOCATION
+                </Text>
                 <Text
                   className="text-xs font-semibold text-slate-700"
                   numberOfLines={2}
@@ -185,9 +182,9 @@ export default function OrderDetailScreen({ route, navigation }: any) {
                 <Image
                   source={{ uri: order.items[0].productImage }}
                   className="w-20 h-20 rounded-2xl mr-4"
-                  resizeMode="cover"
                 />
               )}
+
               <View className="flex-1 justify-center">
                 <Text
                   className="text-base font-bold text-slate-900 mb-1"
@@ -200,49 +197,24 @@ export default function OrderDetailScreen({ route, navigation }: any) {
                 </Text>
               </View>
             </View>
-
-            <View className="mt-4 pt-4 border-t border-slate-50 flex-row justify-between">
-              <Text className="text-slate-500 text-xs">Order Date</Text>
-              <Text className="text-slate-900 font-semibold text-xs">
-                {new Date(order.createdAt).toLocaleDateString("id-ID", {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </Text>
-            </View>
           </View>
 
-          {/* REQUEST ALERTS */}
-          {order.customerCancelRequest && (
+          {/* ALERTS */}
+          {order.customerCancelRequest && order.status !== "CANCELED" && (
             <View className="bg-rose-50 border border-rose-100 p-4 rounded-2xl flex-row items-center mb-5">
-              <View className="bg-rose-500 p-2 rounded-full">
-                <Ionicons name="alert-circle" size={18} color="white" />
-              </View>
-              <View className="ml-3 flex-1">
-                <Text className="text-rose-700 font-bold text-sm">
-                  Cancel Requested
-                </Text>
-                <Text className="text-rose-600 text-[11px]">
-                  Customer wants to cancel this order
-                </Text>
-              </View>
+              <Ionicons name="alert-circle" size={18} color="#e11d48" />
+              <Text className="ml-3 text-rose-700 font-bold text-sm">
+                Cancel Requested
+              </Text>
             </View>
           )}
 
-          {order.customerReturnRequest && (
+          {order.customerReturnRequest && order.status !== "RETURNED" && (
             <View className="bg-amber-50 border border-amber-100 p-4 rounded-2xl flex-row items-center mb-5">
-              <View className="bg-amber-500 p-2 rounded-full">
-                <Ionicons name="refresh" size={18} color="white" />
-              </View>
-              <View className="ml-3 flex-1">
-                <Text className="text-amber-700 font-bold text-sm">
-                  Return Requested
-                </Text>
-                <Text className="text-amber-600 text-[11px]">
-                  Customer wants to return this order
-                </Text>
-              </View>
+              <Ionicons name="refresh" size={18} color="#d97706" />
+              <Text className="ml-3 text-amber-700 font-bold text-sm">
+                Return Requested
+              </Text>
             </View>
           )}
 
@@ -252,20 +224,21 @@ export default function OrderDetailScreen({ route, navigation }: any) {
               <ActivityIndicator color="#4f46e5" className="py-4" />
             ) : (
               <>
-                {/* Cancel Approval */}
-                {order.customerCancelRequest && (
+                {/* CANCEL APPROVAL */}
+                {order.customerCancelRequest && order.status !== "CANCELED" && (
                   <View className="space-y-3">
                     <TouchableOpacity
                       onPress={() => handleAction(merchantConfirmCancel)}
-                      className="bg-rose-600 py-4 rounded-2xl shadow-sm shadow-rose-200"
+                      className="bg-rose-600 py-4 rounded-2xl"
                     >
                       <Text className="text-white text-center font-bold">
                         Approve Cancellation
                       </Text>
                     </TouchableOpacity>
+
                     <TouchableOpacity
                       onPress={() => handleAction(merchantRejectCancel)}
-                      className="bg-white border border-slate-200 py-4 rounded-2xl mt-3"
+                      className="bg-white border border-slate-200 py-4 rounded-2xl"
                     >
                       <Text className="text-slate-600 text-center font-bold">
                         Reject Request
@@ -274,20 +247,21 @@ export default function OrderDetailScreen({ route, navigation }: any) {
                   </View>
                 )}
 
-                {/* Return Approval */}
-                {order.customerReturnRequest && (
+                {/* RETURN APPROVAL */}
+                {order.customerReturnRequest && order.status !== "RETURNED" && (
                   <View className="space-y-3">
                     <TouchableOpacity
                       onPress={() => handleAction(merchantConfirmReturn)}
-                      className="bg-amber-500 py-4 rounded-2xl shadow-sm shadow-amber-200"
+                      className="bg-amber-500 py-4 rounded-2xl"
                     >
                       <Text className="text-white text-center font-bold">
                         Approve Return
                       </Text>
                     </TouchableOpacity>
+
                     <TouchableOpacity
                       onPress={() => handleAction(merchantRejectReturn)}
-                      className="bg-white border border-slate-200 py-4 rounded-2xl mt-3"
+                      className="bg-white border border-slate-200 py-4 rounded-2xl"
                     >
                       <Text className="text-slate-600 text-center font-bold">
                         Reject Request
@@ -296,7 +270,7 @@ export default function OrderDetailScreen({ route, navigation }: any) {
                   </View>
                 )}
 
-                {/* Normal Status Update */}
+                {/* NORMAL STATUS UPDATE */}
                 {!order.customerCancelRequest &&
                   !order.customerReturnRequest &&
                   nextStatus[order.status as OrderStatus] && (
@@ -309,10 +283,10 @@ export default function OrderDetailScreen({ route, navigation }: any) {
                           )
                         )
                       }
-                      className="bg-indigo-600 py-4 rounded-2xl shadow-md shadow-indigo-200 flex-row justify-center items-center"
+                      className="bg-indigo-600 py-4 rounded-2xl flex-row justify-center items-center"
                     >
                       <Ionicons name="flash-outline" size={18} color="white" />
-                      <Text className="text-white text-center font-bold ml-2">
+                      <Text className="text-white font-bold ml-2">
                         Set Status to {nextStatus[order.status as OrderStatus]}
                       </Text>
                     </TouchableOpacity>
