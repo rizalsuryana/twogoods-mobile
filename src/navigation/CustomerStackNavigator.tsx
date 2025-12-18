@@ -7,6 +7,7 @@ import EditUserProfileScreen from "../screens/merchant/EditUserProfileScreen";
 import MainTabNavigator from "./MainTabNavigator";
 import CustomerOrderDetailScreen from "../screens/customer/CustomerOrderDetailScreen";
 import OrderDetailScreen from "../screens/merchant/OrderDetailScreen";
+import EditCustomerProfileScreen from "../screens/customer/EditProfileCustomer";
 
 const Stack = createNativeStackNavigator();
 
@@ -26,6 +27,10 @@ export default function CustomerStackNavigator() {
       <Stack.Screen
         name="CustomerOrderDetail"
         component={CustomerOrderDetailScreen}
+      />
+      <Stack.Screen
+        name="EditCustomerProfile"
+        component={EditCustomerProfileScreen}
       />
     </Stack.Navigator>
   );
