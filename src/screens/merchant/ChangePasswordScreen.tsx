@@ -99,8 +99,8 @@ export default function ChangePasswordScreen() {
           className="flex-1 px-8 pt-10"
         >
           <View className="items-center mb-10">
-            <View className="w-20 h-20 bg-yellow-100 rounded-3xl items-center justify-center">
-              <Ionicons name="lock-closed" size={40} color="#eab308" />
+            <View className="w-20 h-20 bg-primary-main rounded-3xl items-center justify-center">
+              <Ionicons name="lock-closed" size={40} color="#ffff" />
             </View>
             <Text className="mt-4 text-center text-slate-500 text-sm">
               Enter a new strong password to protect your account. You will be
