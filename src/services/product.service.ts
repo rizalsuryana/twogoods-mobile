@@ -109,3 +109,21 @@ export const suggestPrice = async (payload: {
   const res = await api.post("/products/suggest-price", payload);
   return res.data.data; // recommendedPrice, minRange, maxRange, reasoning
 };
+
+//*new last fiture finpro
+// edit / update
+export const updateProduct = async (
+  id: number,
+  payload: {
+    name: string;
+    description: string;
+    price: number;
+    categories: string[];
+    color: string;
+    isAvailable: boolean;
+    condition: string;
+  }
+) => {
+  const res = await api.put(`/products/${id}`, payload);
+  return res.data.data;
+};

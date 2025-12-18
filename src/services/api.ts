@@ -13,7 +13,7 @@ export const api = axios.create({
   timeout: 10000,
 });
 
-// ONLY ONE INTERCEPTOR
+// REQUEST INTERCEPTOR
 api.interceptors.request.use(
   async (config) => {
     const token = await storage.getToken();
@@ -25,16 +25,15 @@ api.interceptors.request.use(
 
 let isTokenExpired = false;
 
+// RESPONSE INTERCEPTOR (HANYA SATU)
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     const status = error?.response?.status;
 
-    const state = store.getState();
-    const isLogin = state.auth.isLogin;
-
-    if (status === 401 && isLogin) {
+    if (status === 401) {
       console.log("Token expired. Logging out user...");
+
       if (!isTokenExpired) {
         isTokenExpired = true;
 
@@ -52,7 +51,7 @@ api.interceptors.response.use(
         );
       }
 
-      clearApiToken();
+      await clearApiToken();
       store.dispatch(setLogout());
     }
 
