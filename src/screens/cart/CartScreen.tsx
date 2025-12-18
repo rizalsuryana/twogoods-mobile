@@ -120,7 +120,7 @@ export default function CartScreen({ navigation }: CartProps) {
         "Please select at least one item before proceeding to checkout."
       );
     } else {
-      navigation.navigate("Checkout");
+      navigation.navigate("Checkout", { cartItemSelected: cartItemIds });
     }
   };
 

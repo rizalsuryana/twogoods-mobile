@@ -33,7 +33,7 @@ export type MainStackParamList = {
   MainTabs: NavigatorScreenParams<MainTabParamList>;
   Products?: { products?: Product[]; valueSearch?: string } | undefined;
   ProductDetail?: { productId: number };
-  Checkout?: undefined;
+  Checkout?: { cartItemSelected: number[] } | undefined;
   History?: undefined;
   Cart?: undefined;
   MerchantProductProfile?: { merchantId: number };
