@@ -1,5 +1,6 @@
+import { ApiResponse } from "../types/global.response.types";
 import { Product, ProductResponse, ProductParams } from "../types/products";
-import { MerchantDetailResponse, MerchantProfile } from "../types/users";
+import { MerchantProfile } from "../types/users";
 import { api } from "./api";
 
 export async function getProducts(
@@ -8,7 +9,7 @@ export async function getProducts(
   const { page = 0, pageSize = 10, sortDir = "desc" } = params;
 
   const res = await api.get("/products", {
-    params: { page, size: pageSize, sortDir },
+    params: { page, size: pageSize, sortDir, isAvailable: true },
   });
 
   return res.data;
@@ -22,7 +23,39 @@ export async function getProductById(id: number): Promise<Product> {
 export async function getProductsByMerchantId(
   id: number
 ): Promise<MerchantProfile> {
-  const res = await api.get<MerchantDetailResponse>(`/merchant-profiles/${id}`);
+  const res = await api.get<ApiResponse<MerchantProfile>>(
+    `/merchant-profiles/${id}`
+  );
+
+  return res.data.data;
+}
+
+export async function getProductsWithSearch(params: ProductParams = {}) {
+  const { page = 0, pageSize = 10, sortDir = "desc", search } = params;
+  const res = await api.get("/products", {
+    params: {
+      page,
+      size: pageSize,
+      sortDir,
+      isAvailable: true,
+      search: search,
+    },
+  });
+
+  return res.data.data;
+}
+
+export async function getProductsWithCategory(params: ProductParams = {}) {
+  const { page = 0, pageSize = 10, sortDir = "desc", categories } = params;
+  const res = await api.get("/products", {
+    params: {
+      page,
+      size: pageSize,
+      sortDir,
+      isAvailable: true,
+      categories: categories,
+    },
+  });
 
   return res.data.data;
 }

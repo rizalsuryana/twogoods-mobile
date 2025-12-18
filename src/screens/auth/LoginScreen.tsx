@@ -48,16 +48,6 @@ export default function LoginScreen({ navigation }: LoginProps) {
     },
   });
   const me = useAppSelector((state) => state.auth.me);
-  // Redirect user after login based on role
-  // useEffect(() => {
-  //   if (isLogin) {
-  //     if (role === "merchant") {
-  //       navigation.replace("MerchantStack", undefined);
-  //     } else {
-  //       navigation.replace("MainStack", undefined);
-  //     }
-  //   }
-  // }, [isLogin, role]);
 
   useEffect(() => {
     if (!isLogin || !me) return;

@@ -1,3 +1,4 @@
+import { MerchantListAllResponse, MerchantProfile, User } from "../types/users";
 import { api } from "./api";
 import { MeResponse } from "../types/users";
 
@@ -48,3 +49,9 @@ export const uploadUserProfilePicture = async (userId: number, file: any) => {
 
   return res.data.data;
 };
+
+export async function getAllMerchants(): Promise<MerchantProfile[]> {
+  const res = await api.get("/merchant-profiles/all");
+
+  return res.data.data;
+}

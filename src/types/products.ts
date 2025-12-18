@@ -1,7 +1,4 @@
-export interface ProductImage {
-  id: number;
-  imageUrl: string;
-}
+import { CategoryType, ConditionType } from "./utils.type";
 
 export type ProductCondition = "NEW" | "USED";
 
@@ -23,10 +20,15 @@ export interface Product {
   price: number;
   categories: Category[];
   color: string;
-  condition: ProductCondition;
+  condition: ConditionType;
   images: ProductImage[];
   available: boolean;
 }
+
+export type ProductImage = {
+  id: number;
+  imageUrl: string;
+};
 
 export interface ProductResponse {
   data: Product[];
@@ -44,12 +46,10 @@ export interface ProductParams {
   page?: number;
   pageSize?: number;
   sortDir?: "asc" | "desc";
-}
-
-export interface CreateProductPayload {
-  name: string;
-  description: string;
-  categories: Category[];
-  condition: ProductCondition;
-  price: number;
+  search?: string;
+  categories?: CategoryType[];
+  minPrice?: number;
+  maxPrice?: number;
+  condition?: ConditionType;
+  isAvaiable?: boolean;
 }

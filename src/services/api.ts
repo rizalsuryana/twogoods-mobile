@@ -26,37 +26,37 @@ api.interceptors.request.use(
 
 let isTokenExpired = false;
 
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    const status = error?.response?.status;
+// api.interceptors.response.use(
+//   (response) => response,
+//   (error) => {
+//     const status = error?.response?.status;
 
-    if (status === 401) {
-      console.log("Token expired. Logging out user...");
-      if (!isTokenExpired) {
-        isTokenExpired = true;
+//     if (status === 401) {
+//       console.log("Token expired. Logging out user...");
+//       if (!isTokenExpired) {
+//         isTokenExpired = true;
 
-        Alert.alert(
-          "Session Expired",
-          "Your login session has expired. Please login again.",
-          [
-            {
-              text: "OK",
-              onPress: () => {
-                isTokenExpired = false;
-              },
-            },
-          ]
-        );
-      }
+//         Alert.alert(
+//           "Session Expired",
+//           "Your login session has expired. Please login again.",
+//           [
+//             {
+//               text: "OK",
+//               onPress: () => {
+//                 isTokenExpired = false;
+//               },
+//             },
+//           ]
+//         );
+//       }
 
-      clearApiToken();
-      store.dispatch(setLogout());
-    }
+//       clearApiToken();
+//       store.dispatch(setLogout());
+//     }
 
-    return Promise.reject(error);
-  }
-);
+//     return Promise.reject(error);
+//   }
+// );
 
 export const setApiToken = async (token: string) => {
   await storage.saveToken(token);

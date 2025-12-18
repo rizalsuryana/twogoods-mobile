@@ -9,7 +9,13 @@ export async function login(
   const res = await api.post("/auth/login", credentials);
 
   const data = res?.data?.data;
-  if (!data) throw new Error("Login failed: missing data");
+  if (!data) {
+    throw new Error("Login failed: missing data field in response");
+  }
+
+  if (!data.user) {
+    throw new Error("Login failed: user object missing in response");
+  }
 
   const { accessToken, user, tokenType } = data;
 

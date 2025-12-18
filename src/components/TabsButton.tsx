@@ -1,5 +1,5 @@
 import { View, Text, LayoutChangeEvent, Pressable } from "react-native";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { TabButtonType } from "../types/ui";
 import Animated, {
   runOnJS,
@@ -22,15 +22,20 @@ export default function TabsButton({
   resetForm,
 }: TabButtonProps) {
   const [dimesions, setDimension] = useState({ height: 20, width: 100 });
+  const activeIndex = useSharedValue(selectedTab);
 
   const buttonWidth = dimesions.width / buttons.length;
   const tabPositionX = useSharedValue(0);
 
   const animatedStyle = useAnimatedStyle(() => {
     return {
-      transform: [{ translateX: tabPositionX.value }],
+      transform: [{ translateX: withTiming(activeIndex.value * buttonWidth) }],
     };
   });
+
+  useEffect(() => {
+    activeIndex.value = selectedTab;
+  }, [selectedTab]);
 
   const onTabbarLayout = (e: LayoutChangeEvent) => {
     setDimension({
@@ -44,9 +49,7 @@ export default function TabsButton({
   };
 
   const onTabPress = (index: number) => {
-    tabPositionX.value = withTiming(buttonWidth * index, {}, () => {
-      runOnJS(handlePress)(index);
-    });
+    setSelectedTab(index);
     resetForm();
   };
 
