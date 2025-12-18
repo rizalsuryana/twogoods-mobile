@@ -70,13 +70,13 @@ export default function AddProductScreen() {
 
   if (me?.merchantProfile?.isVerified !== "ACCEPTED") {
     return (
-      <View className="flex-1 items-center justify-center bg-primary-bgmain px-8">
+      <View className="items-center justify-center flex-1 px-8 bg-primary-bgmain">
         <View className="bg-white p-8 rounded-[40px] items-center shadow-sm border border-slate-100">
           <Ionicons name="lock-closed" size={48} color="#6366F1" />
-          <Text className="text-xl font-bold text-gray-800 mt-4 mb-2">
+          <Text className="mt-4 mb-2 text-xl font-bold text-gray-800">
             Verification Required
           </Text>
-          <Text className="text-center text-gray-500 mb-8">
+          <Text className="mb-8 text-center text-gray-500">
             Your merchant account is not verified yet.
           </Text>
           <TouchableOpacity
@@ -85,7 +85,7 @@ export default function AddProductScreen() {
               navigation.navigate("MerchantTabs", { screen: "Profile" })
             }
           >
-            <Text className="text-white font-bold text-center">
+            <Text className="font-bold text-center text-white">
               Go to Profile
             </Text>
           </TouchableOpacity>
@@ -231,7 +231,7 @@ export default function AddProductScreen() {
   return (
     <SafeAreaView className="flex-1 bg-primary-bgmain">
       <ScrollView showsVerticalScrollIndicator={false} className="p-5">
-        <Text className="text-3xl font-black text-primary-main mb-6 tracking-tight">
+        <Text className="mb-6 text-3xl font-black tracking-tight text-primary-main">
           Add New Product
         </Text>
 
@@ -261,7 +261,7 @@ export default function AddProductScreen() {
                 placeholder="Enter your product name"
               />
               {error && (
-                <Text className="text-red-600 text-xs mt-1 ml-1">
+                <Text className="mt-1 ml-1 text-xs text-red-600">
                   {error.message}
                 </Text>
               )}
@@ -297,7 +297,7 @@ export default function AddProductScreen() {
                 style={{ minHeight: 100, textAlignVertical: "top" }}
               />
               {error && (
-                <Text className="text-red-600 text-xs mt-1 ml-1">
+                <Text className="mt-1 ml-1 text-xs text-red-600">
                   {error.message}
                 </Text>
               )}
@@ -397,7 +397,7 @@ export default function AddProductScreen() {
           name="condition"
           render={({ field: { value, onChange } }) => (
             <View className="mb-6">
-              <Text className="font-bold text-slate-700 mb-3">
+              <Text className="mb-3 font-bold text-slate-700">
                 Condition <Text className="text-red-600">*</Text>
               </Text>
               <View className="flex-row gap-3">
@@ -460,13 +460,13 @@ export default function AddProductScreen() {
             !canSuggestPrice || aiLoading ? "opacity-40" : ""
           }`}
         >
-          <View className="bg-slate-900 flex-row items-center justify-center py-4 px-6">
+          <View className="flex-row items-center justify-center px-6 py-4 bg-slate-900">
             {aiLoading ? (
               <ActivityIndicator size="small" color="#A5B4FC" />
             ) : (
               <>
                 <Ionicons name="sparkles" size={18} color="#A5B4FC" />
-                <Text className="text-white font-bold ml-2">
+                <Text className="ml-2 font-bold text-white">
                   Suggest Price with AI
                 </Text>
               </>
@@ -475,7 +475,7 @@ export default function AddProductScreen() {
         </TouchableOpacity>
 
         {/* Image Picker */}
-        <Text className="font-bold text-slate-700 mb-3">
+        <Text className="mb-3 font-bold text-slate-700">
           Product Images <Text className="text-red-600">*</Text>
         </Text>
         <TouchableOpacity
@@ -483,7 +483,7 @@ export default function AddProductScreen() {
           className="border-2 border-dashed border-slate-300 rounded-[24px] py-10 items-center justify-center bg-white mb-4"
         >
           <Ionicons name="camera-outline" size={32} color="#94A3B8" />
-          <Text className="text-slate-400 font-bold mt-2">Add Images</Text>
+          <Text className="mt-2 font-bold text-slate-400">Add Images</Text>
           <Text className="text-slate-400 text-[10px] mt-1">
             Max 2 • 2MB • JPG/PNG/WEBP
           </Text>
@@ -503,7 +503,7 @@ export default function AddProductScreen() {
                     images.filter((_, idx) => idx !== i)
                   )
                 }
-                className="absolute -top-2 -right-2 bg-red-500 w-6 h-6 rounded-full items-center justify-center border-2 border-white"
+                className="absolute items-center justify-center w-6 h-6 bg-red-500 border-2 border-white rounded-full -top-2 -right-2"
               >
                 <Text className="text-white text-[10px] font-bold">✕</Text>
               </TouchableOpacity>
@@ -523,7 +523,7 @@ export default function AddProductScreen() {
           {saving ? (
             <ActivityIndicator size="small" color="white" />
           ) : (
-            <Text className="text-white text-center font-black text-lg">
+            <Text className="text-lg font-black text-center text-white">
               ADD PRODUCT
             </Text>
           )}

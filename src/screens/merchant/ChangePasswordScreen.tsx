@@ -65,8 +65,8 @@ export default function ChangePasswordScreen() {
   };
 
   return (
-    <View className="flex-1 justify-center px-6 bg-white">
-      <Text className="text-xl font-semibold mb-4 text-gray-800">
+    <View className="justify-center flex-1 px-6 bg-white">
+      <Text className="mb-4 text-xl font-semibold text-gray-800">
         Change Password
       </Text>
 
@@ -75,7 +75,7 @@ export default function ChangePasswordScreen() {
         secureTextEntry
         value={password}
         onChangeText={setPassword}
-        className="border border-gray-300 rounded-lg px-4 py-3 mb-4 text-gray-800"
+        className="px-4 py-3 mb-4 text-gray-800 border border-gray-300 rounded-lg"
         placeholderTextColor="#9ca3af"
       />
 
@@ -86,7 +86,7 @@ export default function ChangePasswordScreen() {
           loading ? "bg-gray-400" : "bg-primary-main rounded-xl"
         }`}
       >
-        <Text className="text-center text-white font-semibold">
+        <Text className="font-semibold text-center text-white">
           {loading ? "Updating..." : "Update Password"}
         </Text>
       </Pressable>

@@ -9,7 +9,7 @@ import {
 import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import Input from "../../components/Input";
-import { LoginForm } from "../../types/auth";
+import { LoginForm, Role } from "../../types/auth";
 import Button from "../../components/Button";
 import InputPassword from "../../components/InputPassword";
 import { LoginProps } from "../../types/navigation";
@@ -48,16 +48,6 @@ export default function LoginScreen({ navigation }: LoginProps) {
     },
   });
   const me = useAppSelector((state) => state.auth.me);
-  // Redirect user after login based on role
-  // useEffect(() => {
-  //   if (isLogin) {
-  //     if (role === "merchant") {
-  //       navigation.replace("MerchantStack", undefined);
-  //     } else {
-  //       navigation.replace("MainStack", undefined);
-  //     }
-  //   }
-  // }, [isLogin, role]);
 
   useEffect(() => {
     if (!isLogin || !me) return;
@@ -68,10 +58,7 @@ export default function LoginScreen({ navigation }: LoginProps) {
     }
   }, [isLogin, role, me]);
 
-  const handleOnSubmit = async (
-    data: LoginForm,
-    whoIs: "CUSTOMER" | "MERCHANT"
-  ) => {
+  const handleOnSubmit = async (data: LoginForm, whoIs: Role) => {
     try {
       dispatch(setLoading(true));
 
@@ -88,7 +75,7 @@ export default function LoginScreen({ navigation }: LoginProps) {
       dispatch(
         setLogin({
           token: `Bearer ${accessToken}`,
-          role: me.role.toLowerCase().replace("role_", ""),
+          role: me.role.replace("role_", "") as Role,
           me: me,
         })
       );

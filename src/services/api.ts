@@ -6,8 +6,7 @@ import { setLogout } from "../store/slice/authSlice";
 import { Alert } from "react-native";
 
 export const api = axios.create({
-  baseURL:
-    API_BASE_URL || "https://nutant-pottiest-karie.ngrok-free.dev/api/v1",
+  baseURL: API_BASE_URL || "http://api.2goods.store/api/v1",
   headers: {
     "Content-Type": "application/json",
   },
@@ -26,37 +25,40 @@ api.interceptors.request.use(
 
 let isTokenExpired = false;
 
-// api.interceptors.response.use(
-//   (response) => response,
-//   (error) => {
-//     const status = error?.response?.status;
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
 
-//     if (status === 401) {
-//       console.log("Token expired. Logging out user...");
-//       if (!isTokenExpired) {
-//         isTokenExpired = true;
+    const state = store.getState();
+    const isLogin = state.auth.isLogin;
 
-//         Alert.alert(
-//           "Session Expired",
-//           "Your login session has expired. Please login again.",
-//           [
-//             {
-//               text: "OK",
-//               onPress: () => {
-//                 isTokenExpired = false;
-//               },
-//             },
-//           ]
-//         );
-//       }
+    if (status === 401 && isLogin) {
+      console.log("Token expired. Logging out user...");
+      if (!isTokenExpired) {
+        isTokenExpired = true;
 
-//       clearApiToken();
-//       store.dispatch(setLogout());
-//     }
+        Alert.alert(
+          "Session Expired",
+          "Your login session has expired. Please login again.",
+          [
+            {
+              text: "OK",
+              onPress: () => {
+                isTokenExpired = false;
+              },
+            },
+          ]
+        );
+      }
 
-//     return Promise.reject(error);
-//   }
-// );
+      clearApiToken();
+      store.dispatch(setLogout());
+    }
+
+    return Promise.reject(error);
+  }
+);
 
 export const setApiToken = async (token: string) => {
   await storage.saveToken(token);

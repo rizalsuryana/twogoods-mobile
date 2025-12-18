@@ -11,7 +11,6 @@ export interface User {
   fullName: string;
   role: Role;
   profilePicture?: string | null;
-
   merchantProfile?: MerchantProfile | null;
   customerProfile?: CustomerProfile | null;
 }

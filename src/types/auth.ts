@@ -12,8 +12,6 @@ export type RegisterForm = {
   email: string;
   password: string;
   confirmPassword: string;
-  location?: string;
-  nik?: string;
 };
 
 export type LoginResponse = {

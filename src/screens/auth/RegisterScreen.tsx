@@ -24,6 +24,8 @@ import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { setError, setLoading } from "../../store/slice/uiSlice";
 import { register } from "../../services/auth.service";
 import { setLogin } from "../../store/slice/authSlice";
+import { setApiToken } from "../../services/api";
+import { getMe } from "../../services/user.service";
 
 export default function RegisterScreen({ navigation }: RegisterProps) {
   const [selectedTab, setSelectedTab] = useState<TabSignUpEnum>(
@@ -46,7 +48,6 @@ export default function RegisterScreen({ navigation }: RegisterProps) {
       fullName: "",
       email: "",
       password: "",
-      location: "",
     },
   });
 
@@ -55,8 +56,18 @@ export default function RegisterScreen({ navigation }: RegisterProps) {
       dispatch(setLoading(true));
       const response = await register(data, whoIs);
 
-      const { user } = response;
-      dispatch(setLogin(user));
+      const { accessToken } = response;
+
+      await setApiToken(`Bearer ${accessToken}`);
+      const me = await getMe();
+
+      dispatch(
+        setLogin({
+          token: `Bearer ${accessToken}`,
+          role: me.role as Role,
+          me: me,
+        })
+      );
     } catch (error: any) {
       const errorMsg = getRegisterErrorMsg(error);
 
@@ -256,7 +267,7 @@ export default function RegisterScreen({ navigation }: RegisterProps) {
                       errors={errors}
                       clearErrors={clearErrors}
                     />
-                    <InputPassword
+                    <InputPassword<RegisterForm>
                       name="confirmPassword"
                       label="Confirm Password"
                       placeholder="Enter your password again"
