@@ -16,8 +16,7 @@ export const requestCancelOrder = async (id: number) => {
 };
 
 export const confirmOrderReceived = async (id: number) => {
-  const res = await api.post(`/transactions/${id}/confirm-received`);
-  return res.data.data;
+  return api.put(`/transactions/${id}/status?status=COMPLETED`);
 };
 
 export const requestReturnOrder = async (id: number) => {

@@ -320,8 +320,7 @@ export default function CustomerOrderDetailScreen({ route, navigation }: any) {
               <ActivityIndicator color="#4f46e5" className="py-4" />
             ) : (
               <>
-                {(order.status === "SHIPPED" ||
-                  order.status === "DELIVERING") && (
+                {order.status === "DELIVERING" && (
                   <TouchableOpacity
                     onPress={handleConfirmReceived}
                     className="bg-indigo-600 py-5 rounded-[20px] shadow-lg shadow-indigo-200 flex-row justify-center items-center mb-4"
