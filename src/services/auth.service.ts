@@ -7,6 +7,7 @@ export async function login(
   theRole: "CUSTOMER" | "MERCHANT"
 ): Promise<LoginResponse> {
   const res = await api.post("/auth/login", credentials);
+  
 
   const data = res?.data?.data;
   if (!data) {

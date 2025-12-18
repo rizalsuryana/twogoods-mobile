@@ -6,7 +6,7 @@ import { setLogout } from "../store/slice/authSlice";
 import { Alert } from "react-native";
 
 export const api = axios.create({
-  baseURL: API_BASE_URL || "http://api.2goods.store/api/v1",
+  baseURL: API_BASE_URL || "https://api.2goods.store/api/v1",
   headers: {
     "Content-Type": "application/json",
   },

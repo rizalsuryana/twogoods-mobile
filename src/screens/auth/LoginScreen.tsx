@@ -25,6 +25,7 @@ import { getLoginErrorMsg } from "../../utils/helper";
 import { Ionicons } from "@expo/vector-icons";
 import { getMe } from "../../services/user.service";
 import { setApiToken } from "../../services/api";
+import { API_BASE_URL } from "@env";
 
 export default function LoginScreen({ navigation }: LoginProps) {
   const dispatch = useAppDispatch();
@@ -34,6 +35,7 @@ export default function LoginScreen({ navigation }: LoginProps) {
   const [selectedTab, setSelectedTab] = useState<TabSignUpEnum>(
     TabSignUpEnum.Customer
   );
+  console.log("ENV BASE URL:", API_BASE_URL);
 
   const {
     control,
