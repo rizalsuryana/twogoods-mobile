@@ -25,7 +25,7 @@ api.interceptors.request.use(
 
 let isTokenExpired = false;
 
-// RESPONSE INTERCEPTOR (HANYA SATU)
+// RESPONSE INTERCEPTOR (FINAL, SATU SAJA)
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
