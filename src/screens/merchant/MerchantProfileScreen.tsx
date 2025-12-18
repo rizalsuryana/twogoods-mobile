@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   ScrollView,
   Image,
+  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
@@ -23,7 +24,6 @@ export default function MerchantProfileScreen() {
   const dispatch = useAppDispatch();
   const me = useAppSelector((state) => state.auth.me);
 
-  // Refresh profile setiap screen dibuka
   useFocusEffect(
     useCallback(() => {
       const load = async () => {
@@ -39,239 +39,251 @@ export default function MerchantProfileScreen() {
   );
 
   const handleLogout = async () => {
-    await clearApiToken();
-    dispatch(setLogout());
-    navigation.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{ name: "Login" }],
-      })
-    );
+    Alert.alert("Logout", "Are you sure you want to exit?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Logout",
+        style: "destructive",
+        onPress: async () => {
+          await clearApiToken();
+          dispatch(setLogout());
+          navigation.dispatch(
+            CommonActions.reset({ index: 0, routes: [{ name: "Login" }] })
+          );
+        },
+      },
+    ]);
   };
 
   if (!me) {
     return (
       <View className="flex-1 bg-primary-bgmain items-center justify-center">
         <ActivityIndicator size="large" color="#4F46E5" />
-        <Text className="mt-3 text-slate-500 font-medium">
-          Loading profile...
-        </Text>
       </View>
     );
   }
 
   const merchant = me.merchantProfile;
 
-  // STATUS BADGE
   const renderStatus = () => {
     if (!merchant) return null;
-
-    let bg = "bg-yellow-100";
-    let text = "text-yellow-800";
-    let label = "Pending Verification";
+    let bg = "bg-amber-100",
+      text = "text-amber-700",
+      label = "Pending";
 
     if (merchant.isVerified === "ACCEPTED") {
-      bg = "bg-green-100";
-      text = "text-green-800";
-      label = "Verified Merchant";
+      bg = "bg-emerald-100";
+      text = "text-emerald-700";
+      label = "Verified";
     } else if (merchant.isVerified === "REJECTED") {
-      bg = "bg-red-100";
-      text = "text-red-800";
-      label = "Verification Rejected";
-    } else if (merchant.isVerified === "NEW") {
-      bg = "bg-yellow-100";
-      text = "text-yellow-800";
-      label = "Awaiting Verification";
+      bg = "bg-rose-100";
+      text = "text-rose-700";
+      label = "Rejected";
     }
 
     return (
-      <View className={`px-3 py-1 rounded-full ${bg}`}>
-        <Text className={`text-[11px] font-semibold ${text}`}>{label}</Text>
+      <View className={`px-3 py-1 rounded-lg ${bg}`}>
+        <Text
+          className={`text-[10px] font-bold uppercase tracking-wider ${text}`}
+        >
+          {label}
+        </Text>
       </View>
     );
   };
 
   return (
     <View className="flex-1 bg-primary-bgmain">
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: 20, paddingBottom: 32 }}
-      >
-        {/* HEADER */}
-        <View className="flex-row justify-between items-center mb-6 mt-2">
-          <Text className="text-2xl font-black text-primary-main">
-            Merchant Profile
-          </Text>
+      {/* TOP HEADER */}
+      <View className="bg-white pt-14 pb-5 px-6 border-b border-slate-100 shadow-sm">
+        <View className="flex-row justify-between items-end">
+          <View>
+            <Text className="text-[10px] font-bold text-indigo-500 tracking-[3px] uppercase mb-1">
+              2Goods Merchant
+            </Text>
+            <Text className="text-2xl font-black text-slate-900 tracking-tight">
+              My Profile
+            </Text>
+          </View>
+
           <TouchableOpacity
             onPress={handleLogout}
-            className="bg-red-500 rounded-xl px-3.5 py-2 flex-row items-center"
+            activeOpacity={0.7}
+            className="flex-row items-center bg-rose-600 px-4 py-2.5 rounded-2xl border border-rose-100"
           >
-            <Ionicons name="log-out-outline" size={18} color="white" />
-            <Text className="text-white text-xs font-semibold ml-1">
+            <Ionicons name="log-out-outline" size={18} color="#ffff" />
+            <Text className="ml-2 text-white font-bold text-xs uppercase tracking-wider">
               Logout
             </Text>
           </TouchableOpacity>
         </View>
+      </View>
 
-        {/* PROFILE CARD */}
-        <View className="bg-white rounded-3xl p-4 flex-row items-center shadow-sm border border-slate-100 mb-5">
-          <View className="w-16 h-16 rounded-full bg-slate-200 items-center justify-center overflow-hidden mr-4">
-            {me.profilePicture || merchant?.profilePicture ? (
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ padding: 24 }}
+      >
+        {/* MAIN USER CARD */}
+        <View className="bg-white rounded-[32px] p-6 shadow-sm border border-slate-100 items-center mb-6">
+          <View className="w-24 h-24 rounded-[30px] bg-slate-100 border-4 border-slate-50 overflow-hidden shadow-inner">
+            {me.profilePicture ? (
               <Image
-                source={{ uri: me.profilePicture ?? merchant?.profilePicture! }}
+                source={{ uri: `${me.profilePicture}?t=${Date.now()}` }}
                 className="w-full h-full"
               />
             ) : (
-              <Ionicons
-                name="person-circle-outline"
-                size={52}
-                color="#9CA3AF"
-              />
+              <View className="flex-1 items-center justify-center">
+                <Ionicons name="person" size={40} color="#cbd5e1" />
+              </View>
             )}
           </View>
 
-          <View className="flex-1">
-            <Text
-              className="text-base font-bold text-slate-900"
-              numberOfLines={1}
-            >
-              {merchant?.fullName ?? me.fullName}
-            </Text>
-            <Text className="text-[12px] text-slate-500" numberOfLines={1}>
-              @{me.username} · {me.email}
-            </Text>
+          <Text className="mt-4 text-xl font-bold text-slate-900">
+            {merchant?.fullName || me.fullName}
+          </Text>
+          <Text className="text-slate-400 font-medium">@{me.username}</Text>
 
-            <View className="flex-row items-center mt-2 space-x-2">
-              {renderStatus()}
-
-              {merchant?.rating != null && (
-                <View className="flex-row items-center ml-2">
-                  <Ionicons name="star" size={13} color="#FBBF24" />
-                  <Text className="ml-1 text-[11px] text-slate-600">
-                    {merchant.rating.toFixed(1)} ({merchant.totalReviews ?? 0})
-                  </Text>
-                </View>
-              )}
-            </View>
+          <View className="flex-row items-center mt-4 space-x-3">
+            {renderStatus()}
+            {merchant?.rating != null && (
+              <View className="flex-row items-center bg-amber-50 px-3 py-1 rounded-lg">
+                <Ionicons name="star" size={12} color="#f59e0b" />
+                <Text className="ml-1.5 text-[10px] font-bold text-amber-700">
+                  {merchant.rating.toFixed(1)}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
 
-        {/* STORE DETAILS */}
-        <View className="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 mb-5">
-          <Text className="text-xs font-semibold text-slate-400 mb-3">
-            STORE DETAILS
-          </Text>
-
-          <View className="mb-3">
-            <Text className="text-[11px] text-slate-400 mb-1">Full Name</Text>
-            <Text className="text-sm font-semibold text-slate-800">
-              {merchant?.fullName ?? me.fullName}
+        {/* STORE INFO SECTION */}
+        <View className="bg-white rounded-[32px] p-6 shadow-sm border border-slate-100 mb-6">
+          <View className="flex-row justify-between items-center mb-6">
+            <Text className="text-xs font-black text-slate-400 tracking-[2px]">
+              STORE DETAILS
             </Text>
-          </View>
-
-          <View className="mb-3">
-            <Text className="text-[11px] text-slate-400 mb-1">Location</Text>
-            <Text className="text-sm font-semibold text-slate-800">
-              {merchant?.location ?? "-"}
-            </Text>
-          </View>
-
-          <View className="mb-3">
-            <Text className="text-[11px] text-slate-400 mb-1">Email</Text>
-            <Text className="text-sm font-semibold text-slate-800">
-              {merchant?.email ?? me.email}
-            </Text>
-          </View>
-
-          <View className="mb-3">
-            <Text className="text-[11px] text-slate-400 mb-1">NIK</Text>
-            <Text className="text-sm font-mono text-slate-800">
-              {merchant?.nik ?? "-"}
-            </Text>
-          </View>
-
-          {/* BUTTONS */}
-          <View className="mt-2 flex-row">
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate("EditMerchantProfile", {
                   merchantId: merchant?.id,
                 })
               }
-              className="flex-1 bg-primary-main py-3 rounded-2xl items-center mr-2"
             >
-              <Text className="text-white text-xs font-semibold">
-                Edit Store Profile
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() =>
-                navigation.navigate("EditUserProfile", {
-                  userId: me.id,
-                  initialData: {
-                    fullName: me.fullName,
-                    username: me.username,
-                    email: me.email,
-                    profilePicture: me.profilePicture,
-                  },
-                })
-              }
-              className="flex-1 bg-slate-900 py-3 rounded-2xl items-center ml-2"
-            >
-              <Text className="text-white text-xs font-semibold">
-                Edit Account
+              <Text className="text-primary-main font-bold text-xs">
+                Edit Store
               </Text>
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            onPress={() =>
-              navigation.navigate("ChangePassword", { userId: me.id })
-            }
-            className="mt-3 bg-yellow-500 py-3 rounded-2xl items-center"
-          >
-            <Text className="text-white text-xs font-semibold">
-              Change Password
-            </Text>
-          </TouchableOpacity>
+          {[
+            {
+              label: "LOCATION",
+              val: merchant?.location || "Not set",
+              icon: "location-outline",
+            },
+            {
+              label: "EMAIL",
+              val: merchant?.email || me.email,
+              icon: "mail-outline",
+            },
+            {
+              label: "NIK",
+              val: merchant?.nik || "-",
+              icon: "id-card-outline",
+              mono: true,
+            },
+          ].map((item, idx) => (
+            <View
+              key={idx}
+              className={`flex-row items-center mb-5 ${
+                idx === 2 ? "mb-0" : ""
+              }`}
+            >
+              <View className="w-10 h-10 bg-slate-50 rounded-xl items-center justify-center mr-4">
+                <Ionicons name={item.icon as any} size={18} color="#64748b" />
+              </View>
+              <View>
+                <Text className="text-[10px] font-bold text-slate-400 tracking-wide">
+                  {item.label}
+                </Text>
+                <Text
+                  className={`text-sm font-semibold text-slate-700 ${
+                    item.mono ? "font-mono" : ""
+                  }`}
+                >
+                  {item.val}
+                </Text>
+              </View>
+            </View>
+          ))}
         </View>
 
-        {/* VERIFICATION SECTION */}
+        {/* ACCOUNT SETTINGS SECTION */}
+        <Text className="text-xs font-black text-slate-400 tracking-[2px] mb-4 ml-2">
+          ACCOUNT SETTINGS
+        </Text>
+
+        <TouchableOpacity
+          onPress={() =>
+            navigation.navigate("EditUserProfile", {
+              userId: me.id,
+              initialData: {
+                fullName: me.fullName,
+                username: me.username,
+                email: me.email,
+                profilePicture: me.profilePicture,
+              },
+            })
+          }
+          className="bg-white rounded-2xl p-4 mb-3 flex-row items-center border border-slate-100"
+        >
+          <View className="w-10 h-10 bg-indigo-50 rounded-xl items-center justify-center mr-4">
+            <Ionicons name="person-outline" size={20} color="#4f46e5" />
+          </View>
+          <Text className="flex-1 font-bold text-slate-700">
+            Personal Information
+          </Text>
+          <Ionicons name="chevron-forward" size={18} color="#cbd5e1" />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() =>
+            navigation.navigate("ChangePassword", { userId: me.id })
+          }
+          className="bg-white rounded-2xl p-4 mb-8 flex-row items-center border border-slate-100"
+        >
+          <View className="w-10 h-10 bg-amber-50 rounded-xl items-center justify-center mr-4">
+            <Ionicons name="lock-closed-outline" size={20} color="#d97706" />
+          </View>
+          <Text className="flex-1 font-bold text-slate-700">
+            Security & Password
+          </Text>
+          <Ionicons name="chevron-forward" size={18} color="#cbd5e1" />
+        </TouchableOpacity>
+
+        {/* VERIFICATION CARD */}
         {merchant?.isVerified !== "ACCEPTED" && (
-          <View className="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 mb-5">
-            <Text className="text-xs font-semibold text-slate-400 mb-3">
-              VERIFICATION
-            </Text>
-
-            <View className="mb-3">
-              <Text className="text-[11px] text-slate-400 mb-1">KTP Photo</Text>
-
-              {merchant?.ktpPhoto ? (
-                <Image
-                  source={{ uri: merchant.ktpPhoto }}
-                  className="w-full h-40 rounded-2xl bg-slate-200"
-                  resizeMode="cover"
-                />
-              ) : (
-                <View className="w-full h-32 rounded-2xl border border-dashed border-slate-300 bg-slate-50 items-center justify-center">
-                  <Ionicons name="id-card-outline" size={28} color="#9CA3AF" />
-                  <Text className="text-[11px] text-slate-500 mt-1">
-                    No KTP uploaded yet
-                  </Text>
-                </View>
-              )}
+          <View className="bg-slate-900 rounded-[32px] p-6 shadow-xl mb-10">
+            <View className="flex-row items-center mb-4">
+              <Ionicons name="shield-checkmark" size={24} color="#fbbf24" />
+              <Text className="text-white font-bold text-base ml-3">
+                Identity Verification
+              </Text>
             </View>
+            <Text className="text-slate-400 text-xs leading-5 mb-6">
+              To start selling and build trust, please upload a clear photo of
+              your National ID card (KTP).
+            </Text>
 
             <TouchableOpacity
               onPress={() => navigation.navigate("UploadKtp")}
-              className="mt-3 bg-slate-900 py-3 rounded-2xl items-center flex-row justify-center"
+              className="bg-primary-main py-4 rounded-2xl items-center flex-row justify-center"
             >
-              <Ionicons name="cloud-upload-outline" size={16} color="#E5E7EB" />
-              <Text className="text-white text-xs font-semibold ml-2">
+              <Ionicons name="cloud-upload" size={18} color="white" />
+              <Text className="text-white font-bold ml-2">
                 {merchant?.isVerified === "REJECTED"
                   ? "Re-upload KTP"
-                  : "Upload KTP"}
+                  : "Start Verification"}
               </Text>
             </TouchableOpacity>
           </View>
