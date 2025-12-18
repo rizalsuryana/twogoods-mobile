@@ -12,22 +12,27 @@ import { useForm, Controller } from "react-hook-form";
 import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
+import { RouteProp, useNavigation } from "@react-navigation/native";
 
+type EditProductRoute = { params: { id: number } };
+type EditProductScreenProps = {
+  route: RouteProp<EditProductRoute, "params">;
+};
 import {
   getProductById,
   updateProduct,
   uploadProductImages,
 } from "../../services/product.service";
+import { EditProductForm } from "../../types/products";
 
-export default function EditProductScreen({ route }) {
+export default function EditProductScreen({ route }: EditProductScreenProps) {
   const { id } = route.params;
   const navigation = useNavigation();
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const { control, handleSubmit, setValue, watch } = useForm({
+  const { control, handleSubmit, setValue, watch } = useForm<EditProductForm>({
     defaultValues: {
       name: "",
       description: "",
@@ -39,6 +44,13 @@ export default function EditProductScreen({ route }) {
       isAvailable: true,
     },
   });
+
+  type EditImage = {
+    uri: string;
+    fileName?: string | null;
+    type?: string;
+    existing?: boolean;
+  };
 
   const images = watch("images");
 
@@ -87,7 +99,7 @@ export default function EditProductScreen({ route }) {
     setValue("images", [...images, ...selected]);
   };
 
-  const onSubmitHandler = async (data) => {
+  const onSubmitHandler = async (data: EditProductForm) => {
     setSaving(true);
     try {
       await updateProduct(id, {
@@ -100,7 +112,7 @@ export default function EditProductScreen({ route }) {
         condition: data.condition,
       });
 
-      const newImages = data.images.filter((img) => !img.existing);
+      const newImages = data.images.filter((img: EditImage) => !img.existing);
       if (newImages.length > 0) {
         await uploadProductImages(id, newImages);
       }

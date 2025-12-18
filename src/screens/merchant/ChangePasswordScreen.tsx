@@ -1,29 +1,33 @@
-import React, { useState, useEffect } from "react";
-import { View, Text, TextInput, Pressable, Alert } from "react-native";
-import { getMe, updateUserPassword } from "../../services/user.service";
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  Alert,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  TouchableWithoutFeedback,
+  Keyboard,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useNavigation, CommonActions } from "@react-navigation/native";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { updateUserPassword } from "../../services/user.service";
 import { clearApiToken } from "../../services/api";
-import { store } from "../../store/store";
 import { setLogout } from "../../store/slice/authSlice";
-import { useNavigation } from "@react-navigation/native";
 
 export default function ChangePasswordScreen() {
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [userId, setUserId] = useState<number | null>(null);
-
   const navigation = useNavigation();
+  const dispatch = useAppDispatch();
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const me = await getMe();
-        setUserId(me.id);
-      } catch {
-        Alert.alert("Error", "Failed to load user data");
-      }
-    };
-    fetchUser();
-  }, []);
+  // Ambil userId langsung dari Redux me
+  const me = useAppSelector((state) => state.auth.me);
+
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleUpdatePassword = async () => {
     if (!password.trim()) {
@@ -36,24 +40,34 @@ export default function ChangePasswordScreen() {
       return;
     }
 
-    if (!userId) {
-      Alert.alert("Error", "User not loaded");
+    if (!me?.id) {
+      Alert.alert("Error", "User session not found");
       return;
     }
 
     try {
       setLoading(true);
-      await updateUserPassword(userId, password);
+      await updateUserPassword(me.id, password);
 
-      Alert.alert("Success", "Password updated. Please login again.");
-
-      await clearApiToken();
-      store.dispatch(setLogout());
-
-      navigation.reset({
-        index: 0,
-        routes: [{ name: "Login" as never }],
-      });
+      Alert.alert(
+        "Success",
+        "Password updated successfully. Please login again.",
+        [
+          {
+            text: "OK",
+            onPress: async () => {
+              await clearApiToken();
+              dispatch(setLogout());
+              navigation.dispatch(
+                CommonActions.reset({
+                  index: 0,
+                  routes: [{ name: "Login" }],
+                })
+              );
+            },
+          },
+        ]
+      );
     } catch (err: any) {
       Alert.alert(
         "Error",
@@ -65,31 +79,94 @@ export default function ChangePasswordScreen() {
   };
 
   return (
-    <View className="justify-center flex-1 px-6 bg-white">
-      <Text className="mb-4 text-xl font-semibold text-gray-800">
-        Change Password
-      </Text>
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+      <View className="flex-1 bg-white">
+        {/* Header */}
+        <View className="px-6 pt-12 pb-4 flex-row items-center">
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            className="w-10 h-10 bg-slate-100 rounded-full items-center justify-center"
+          >
+            <Ionicons name="arrow-back" size={20} color="#1e293b" />
+          </TouchableOpacity>
+          <Text className="ml-4 text-xl font-bold text-slate-900">
+            Change Password
+          </Text>
+        </View>
 
-      <TextInput
-        placeholder="New Password"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-        className="px-4 py-3 mb-4 text-gray-800 border border-gray-300 rounded-lg"
-        placeholderTextColor="#9ca3af"
-      />
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          className="flex-1 px-8 pt-10"
+        >
+          <View className="items-center mb-10">
+            <View className="w-20 h-20 bg-yellow-100 rounded-3xl items-center justify-center">
+              <Ionicons name="lock-closed" size={40} color="#eab308" />
+            </View>
+            <Text className="mt-4 text-center text-slate-500 text-sm">
+              Enter a new strong password to protect your account. You will be
+              logged out after updating.
+            </Text>
+          </View>
 
-      <Pressable
-        onPress={handleUpdatePassword}
-        disabled={loading}
-        className={`rounded-lg py-3 ${
-          loading ? "bg-gray-400" : "bg-primary-main rounded-xl"
-        }`}
-      >
-        <Text className="font-semibold text-center text-white">
-          {loading ? "Updating..." : "Update Password"}
-        </Text>
-      </Pressable>
-    </View>
+          {/* Input Label */}
+          <Text className="text-xs font-semibold text-slate-400 mb-2 ml-1">
+            NEW PASSWORD
+          </Text>
+
+          {/* Input Field */}
+          <View className="flex-row items-center border border-slate-200 bg-slate-50 rounded-2xl px-4 py-1 mb-8">
+            <Ionicons name="key-outline" size={20} color="#94a3b8" />
+            <TextInput
+              placeholder="Minimum 8 characters"
+              secureTextEntry={!showPassword}
+              value={password}
+              onChangeText={setPassword}
+              className="flex-1 px-3 py-4 text-slate-800 font-medium"
+              placeholderTextColor="#94a3b8"
+            />
+            <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+              <Ionicons
+                name={showPassword ? "eye-off-outline" : "eye-outline"}
+                size={20}
+                color="#94a3b8"
+              />
+            </TouchableOpacity>
+          </View>
+
+          {/* Button */}
+          <TouchableOpacity
+            onPress={handleUpdatePassword}
+            disabled={loading}
+            className={`py-4 rounded-2xl shadow-sm flex-row justify-center items-center ${
+              loading ? "bg-slate-300" : "bg-primary-main"
+            }`}
+          >
+            {loading ? (
+              <ActivityIndicator color="white" />
+            ) : (
+              <>
+                <Ionicons
+                  name="checkmark-circle-outline"
+                  size={20}
+                  color="white"
+                />
+                <Text className="text-white font-bold ml-2">
+                  Update Password
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            className="mt-4 py-4 bg-slate-400 rounded-2xl"
+          >
+            <Text className="text-center text-white font-semibold ">
+              CANCEL
+            </Text>
+          </TouchableOpacity>
+        </KeyboardAvoidingView>
+      </View>
+    </TouchableWithoutFeedback>
   );
 }
