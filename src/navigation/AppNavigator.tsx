@@ -8,6 +8,7 @@ import { RootState } from "../store/store";
 import MainStackNavigator from "./MainStackNavigator";
 import React from "react";
 import MerchantStackNavigator from "./MerchantStackNavigator";
+import CustomerStackNavigator from "./CustomerStackNavigator";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -21,7 +22,7 @@ export default function AppNavigator() {
       <Stack.Screen name="Register" component={RegisterScreen} />
 
       {/* Customer */}
-      <Stack.Screen name="MainStack" component={MainStackNavigator} />
+      <Stack.Screen name="CustomerStack" component={CustomerStackNavigator} />
 
       {/* Merchant */}
       <Stack.Screen name="MerchantStack" component={MerchantStackNavigator} />

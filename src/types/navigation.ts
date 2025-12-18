@@ -8,6 +8,7 @@ export type RootStackParamList = {
   Register: undefined;
   // MainStack: NavigatorScreenParams<MainStackParamList>;
   // MerchantStack: NavigatorScreenParams<MerchantStackParamList>;
+  CustomerStack: undefined;
   MainStack: undefined;
   MerchantStack: undefined;
 };
@@ -79,3 +80,28 @@ export type DetailProductProps = NativeStackScreenProps<
   MainStackParamList,
   "ProductDetail"
 >;
+
+export type CustomerStackParamList = {
+  CustomerTabs: undefined;
+
+  CustomerProfile: undefined;
+  EditUserProfile: {
+    userId: number;
+    initialData: {
+      fullName: string;
+      username: string;
+      email: string;
+      profilePicture: string | null;
+    };
+  };
+  ChangePassword: { userId: number };
+
+  CustomerOrders: undefined;
+  CustomerOrderDetail: { transactionId: number };
+
+  CustomerAddresses: undefined;
+  AddEditAddress: {
+    mode: "add" | "edit";
+    address?: any;
+  };
+};

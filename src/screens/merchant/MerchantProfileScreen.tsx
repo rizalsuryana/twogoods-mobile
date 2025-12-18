@@ -151,7 +151,6 @@ export default function MerchantProfileScreen() {
                 <Text className="ml-1.5 text-[10px] font-bold text-amber-700">
                   {merchant.rating.toFixed(1)}
                 </Text>
-                <Text>{merchant.reason}</Text>
               </View>
             )}
           </View>

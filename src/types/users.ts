@@ -91,3 +91,10 @@ export interface MeResponse {
   merchantProfile: MerchantProfile | null;
   customerProfile: CustomerProfile | null;
 }
+
+export interface CustomerProfile {
+  id: number;
+  fullName: string;
+  phoneNumber: string;
+  location: string | null;
+}

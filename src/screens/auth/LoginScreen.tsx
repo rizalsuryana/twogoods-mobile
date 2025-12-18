@@ -56,7 +56,7 @@ export default function LoginScreen({ navigation }: LoginProps) {
     if (role === "MERCHANT") {
       navigation.replace("MerchantStack");
     } else {
-      navigation.replace("MainStack");
+      navigation.replace("CustomerStack");
     }
   }, [isLogin, role, me]);
 
