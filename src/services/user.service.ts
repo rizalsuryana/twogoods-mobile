@@ -3,7 +3,6 @@ import { api } from "./api";
 import { MeResponse } from "../types/users";
 
 //*new
-import { User } from "../types/users";
 // editted
 export const getMe = async (): Promise<User> => {
   const res = await api.get("/users/me");
