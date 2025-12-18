@@ -23,6 +23,8 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
 import { setLogin } from "../../store/slice/authSlice";
 import { getLoginErrorMsg } from "../../utils/helper";
 import { Ionicons } from "@expo/vector-icons";
+import { getMe } from "../../services/user.service";
+import { setApiToken } from "../../services/api";
 
 export default function LoginScreen({ navigation }: LoginProps) {
   const dispatch = useAppDispatch();
@@ -45,33 +47,49 @@ export default function LoginScreen({ navigation }: LoginProps) {
       password: "",
     },
   });
-
+  const me = useAppSelector((state) => state.auth.me);
   // Redirect user after login based on role
+  // useEffect(() => {
+  //   if (isLogin) {
+  //     if (role === "merchant") {
+  //       navigation.replace("MerchantStack", undefined);
+  //     } else {
+  //       navigation.replace("MainStack", undefined);
+  //     }
+  //   }
+  // }, [isLogin, role]);
+
   useEffect(() => {
-    if (isLogin) {
-      if (role === "MERCHANT") {
-        navigation.replace("MerchantStack", undefined);
-      } else {
-        navigation.replace("MainStack", undefined);
-      }
+    if (!isLogin || !me) return;
+    if (role === "MERCHANT") {
+      navigation.replace("MerchantStack");
+    } else {
+      navigation.replace("MainStack");
     }
-  }, [isLogin, role]);
+  }, [isLogin, role, me]);
 
   const handleOnSubmit = async (
     data: LoginForm,
-    whoIs: "customer" | "merchant"
+    whoIs: "CUSTOMER" | "MERCHANT"
   ) => {
     try {
       dispatch(setLoading(true));
+
       const response = await login(data, whoIs);
+      const { accessToken } = response;
 
-      const { user, accessToken } = response;
+      // 1. Simpan token dengan format benar
+      await setApiToken(`Bearer ${accessToken}`);
 
+      // 2. Ambil user lengkap
+      const me = await getMe();
+
+      // 3. Simpan ke Redux
       dispatch(
         setLogin({
-          token: accessToken,
-          role: user.role,
-          me: user,
+          token: `Bearer ${accessToken}`,
+          role: me.role.toLowerCase().replace("role_", ""),
+          me: me,
         })
       );
     } catch (error: any) {
@@ -155,7 +173,7 @@ export default function LoginScreen({ navigation }: LoginProps) {
                       errors={errors}
                       clearErrors={clearErrors}
                       onSubmitEditing={handleSubmit((data) =>
-                        handleOnSubmit(data, "customer")
+                        handleOnSubmit(data, "CUSTOMER")
                       )}
                     />
 
@@ -163,7 +181,7 @@ export default function LoginScreen({ navigation }: LoginProps) {
                       loading={loading}
                       label="Login"
                       onPress={handleSubmit((data) =>
-                        handleOnSubmit(data, "customer")
+                        handleOnSubmit(data, "CUSTOMER")
                       )}
                       fullWidth={true}
                       className="mt-10 rounded-lg bg-primary-main"
@@ -214,7 +232,7 @@ export default function LoginScreen({ navigation }: LoginProps) {
                       errors={errors}
                       clearErrors={clearErrors}
                       onSubmitEditing={handleSubmit((data) =>
-                        handleOnSubmit(data, "merchant")
+                        handleOnSubmit(data, "MERCHANT")
                       )}
                     />
 
@@ -222,7 +240,7 @@ export default function LoginScreen({ navigation }: LoginProps) {
                       loading={loading}
                       label="Login"
                       onPress={handleSubmit((data) =>
-                        handleOnSubmit(data, "merchant")
+                        handleOnSubmit(data, "MERCHANT")
                       )}
                       fullWidth={true}
                       className="mt-10 rounded-lg bg-primary-main"

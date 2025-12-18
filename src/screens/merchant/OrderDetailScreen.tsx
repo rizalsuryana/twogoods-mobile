@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
+  Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import {
@@ -66,6 +67,7 @@ export default function OrderDetailScreen({ route, navigation }: any) {
 
   return (
     <ScrollView className="flex-1 bg-primary-bgmain px-5 pt-5">
+      {/* Back Button */}
       <TouchableOpacity onPress={() => navigation.goBack()} className="mb-4">
         <Ionicons name="arrow-back" size={26} color="#6C63FF" />
       </TouchableOpacity>
@@ -74,13 +76,48 @@ export default function OrderDetailScreen({ route, navigation }: any) {
         Order Detail
       </Text>
 
-      {/* Product */}
+      {/* ================= CUSTOMER INFO ================= */}
+      <View className="bg-white p-5 rounded-2xl shadow-sm mb-4 flex-row items-center">
+        <View className="w-14 h-14 rounded-full bg-gray-200 overflow-hidden mr-4">
+          {order.customer.profilePicture ? (
+            <Image
+              source={{ uri: order.customer.profilePicture }}
+              className="w-full h-full"
+            />
+          ) : (
+            <Ionicons
+              name="person-circle-outline"
+              size={50}
+              color="#94A3B8"
+              style={{ alignSelf: "center", marginTop: 5 }}
+            />
+          )}
+        </View>
+
+        <View className="flex-1">
+          <Text className="text-lg font-bold text-primary-main">
+            {order.customer.fullName}
+          </Text>
+          <Text className="text-gray-500 text-xs">{order.customer.email}</Text>
+        </View>
+      </View>
+
+      {/* ================= PRODUCT INFO ================= */}
       <View className="bg-white p-5 rounded-2xl shadow-sm mb-4">
         <Text className="text-xl font-bold text-primary-main">
           {order.items[0]?.productName}
         </Text>
 
-        <Text className="text-primary-main font-semibold mt-2">
+        {/* Product Image */}
+        {order.items[0]?.productImage && (
+          <Image
+            source={{ uri: order.items[0].productImage }}
+            className="w-full h-48 rounded-xl mt-3"
+            resizeMode="cover"
+          />
+        )}
+
+        <Text className="text-primary-main font-semibold mt-3">
           Rp {order.totalPrice.toLocaleString("id-ID")}
         </Text>
 
@@ -100,7 +137,7 @@ export default function OrderDetailScreen({ route, navigation }: any) {
           <Text className="text-base font-bold mt-1">{order.status}</Text>
         </View>
 
-        {/* Request Badges */}
+        {/* Cancel Request Badge */}
         {order.customerCancelRequest && (
           <View className="mt-3 bg-red-50 border border-red-200 px-3 py-2 rounded-lg flex-row items-center">
             <Ionicons name="alert-circle-outline" size={16} color="#b91c1c" />
@@ -110,6 +147,7 @@ export default function OrderDetailScreen({ route, navigation }: any) {
           </View>
         )}
 
+        {/* Return Request Badge */}
         {order.customerReturnRequest && (
           <View className="mt-3 bg-yellow-50 border border-yellow-200 px-3 py-2 rounded-lg flex-row items-center">
             <Ionicons name="refresh-circle-outline" size={16} color="#b45309" />
@@ -120,7 +158,7 @@ export default function OrderDetailScreen({ route, navigation }: any) {
         )}
       </View>
 
-      {/* Action Buttons */}
+      {/* ================= ACTION BUTTONS ================= */}
       <View className="mb-10">
         {actionLoading && (
           <ActivityIndicator size="large" color="#6C63FF" className="mb-4" />
