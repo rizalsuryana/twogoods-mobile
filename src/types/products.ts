@@ -22,7 +22,7 @@ export interface Product {
   color: string;
   condition: ConditionType;
   images: ProductImage[];
-  available: boolean;
+  isAvailable: boolean;
 }
 
 export type ProductImage = {
@@ -53,3 +53,21 @@ export interface ProductParams {
   condition?: ConditionType;
   isAvaiable?: boolean;
 }
+
+// die edit
+export type EditProductForm = {
+  name: string;
+  description: string;
+  color: string;
+  price: string;
+  condition: ProductCondition;
+  categories: Category[];
+  isAvailable: boolean;
+  images: {
+    uri: string;
+    fileName?: string | null;
+    type?: string;
+    existing?: boolean;
+  }[];
+};
+
