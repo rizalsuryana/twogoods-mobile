@@ -4,37 +4,47 @@ import { storage } from "../utils/storage";
 
 export async function login(
   credentials: LoginForm,
-  theRole: "customer" | "merchant"
+  theRole: "CUSTOMER" | "MERCHANT"
 ): Promise<LoginResponse> {
   const res = await api.post("/auth/login", credentials);
-  const { accessToken, user, tokenType } = res.data.data;
+  
 
-  if (user.role === "ROLE_CUSTOMER") user.role = "customer";
-  if (user.role === "ROLE_MERCHANT") user.role = "merchant";
+  const data = res?.data?.data;
+  if (!data) {
+    throw new Error("Login failed: missing data field in response");
+  }
 
+  if (!data.user) {
+    throw new Error("Login failed: user object missing in response");
+  }
+
+  const { accessToken, user, tokenType } = data;
+
+  // MAP ROLE
+  if (user.role === "ROLE_CUSTOMER") user.role = "CUSTOMER";
+  if (user.role === "ROLE_MERCHANT") user.role = "MERCHANT";
+
+  // VALIDATE ROLE
   if (user.role !== theRole) {
+    const role = user.role.toLocaleLowerCase();
     throw new Error(
-      `You cannot login because the account is registered as ${user.role}.`
+      `You cannot login because the account is registered as ${role}.`
     );
   }
 
+  // SAVE TOKEN
   await storage.saveToken(`${tokenType} ${accessToken}`);
   await storage.saveUser(user);
 
-  return res.data.data;
-}
-
-export async function logout(): Promise<void> {
-  await storage.clearAuth();
+  return data;
 }
 
 export async function getCurrentUser() {
   return await storage.getUser();
 }
 
-export async function isAuthenticated(): Promise<boolean> {
-  const token = await storage.getToken();
-  return !!token;
+export async function logout(): Promise<void> {
+  await storage.clearAuth();
 }
 
 export async function register(
@@ -56,5 +66,10 @@ export async function register(
 
   const resLogin = await api.post("auth/login", dataLogin);
 
-  return resLogin.data.data;
+  const data = resLogin?.data?.data;
+  if (!data) {
+    throw new Error("Register succeeded but login failed: missing data");
+  }
+
+  return data;
 }

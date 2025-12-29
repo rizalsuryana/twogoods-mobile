@@ -2,12 +2,12 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { MainTabParamList } from "../types/navigation";
 import HomeScreen from "../screens/home/HomeScreen";
 import { Ionicons } from "@expo/vector-icons";
-import ProfileScreen from "../screens/customer/ProfileScreen";
-import ProductsScreen from "../screens/product/ProductsScreen";
-import BlankScreen from "../screens/BlankScreen";
-import AiRecomScreen from "../screens/home/AiRecomScreen";
-import WistlistScreen from "../screens/customer/WistlistScreen";
+import ProfileScreen from "../screens/customer/CustomerProfileScreen";
 import TransactionScreen from "../screens/transaction/TransactionScreen";
+import React from "react";
+import HistoryScreen from "../screens/transaction/HistoryScreen";
+import CustomerProfileScreen from "../screens/customer/CustomerProfileScreen";
+import CustomerOrdersScreen from "../screens/customer/CustomerOrderScreen";
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -24,10 +24,8 @@ export default function MainTabNavigator() {
 
           if (route.name === "Home") {
             iconName = focused ? "home" : "home-outline";
-          } else if (route.name === "Wistlist") {
-            iconName = focused ? "heart" : "heart-outline";
-          } else if (route.name === "AIGenerate") {
-            iconName = focused ? "terminal" : "terminal-outline";
+          } else if (route.name === "History") {
+            iconName = focused ? "receipt" : "receipt-outline";
           } else if (route.name === "Transaction") {
             iconName = focused ? "newspaper" : "newspaper-outline";
           } else if (route.name === "Profile") {
@@ -38,11 +36,18 @@ export default function MainTabNavigator() {
         },
       })}
     >
-      <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Wistlist" component={WistlistScreen} />
-      <Tab.Screen name="AIGenerate" component={AiRecomScreen} />
+      <Tab.Screen
+        name="Home"
+        component={HomeScreen}
+        listeners={({ navigation }) => ({
+          tabPress: () => {
+            navigation.navigate("Home", { reset: true });
+          },
+        })}
+      />
       <Tab.Screen name="Transaction" component={TransactionScreen} />
-      <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen name="History" component={CustomerOrdersScreen} />
+      <Tab.Screen name="Profile" component={CustomerProfileScreen} />
     </Tab.Navigator>
   );
 }

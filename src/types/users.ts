@@ -1,7 +1,10 @@
 import { Role } from "./auth";
+import { MerchantStatus } from "./merchant";
 import { Product } from "./products";
 
-export type User = {
+// USER
+
+export interface User {
   id: number;
   username: string;
   email: string;
@@ -10,27 +13,46 @@ export type User = {
   profilePicture?: string | null;
   merchantProfile?: MerchantProfile | null;
   customerProfile?: CustomerProfile | null;
-};
+}
+
+// MERCHANT PROFILE
 
 export interface MerchantProfile {
   id: number;
-  rating: number;
-  totalReviews: number;
-  location: string;
+  role: "MERCHANT";
+
   fullName: string;
   email: string;
+  location: string;
+
+  // KTP & verification
+  nik: string;
+  ktpPhoto: string | null;
+  isVerified: "ACCEPTED" | "PENDING" | "REJECTED" | "NEW";
+  rejectReason: string | null;
+
+  // Rating
+  rating: number | null;
+  totalReviews: number | null;
+
+  // Profile picture
   profilePicture: string | null;
-  role: "MERCHANT";
+
+  // Products
   products: Product[];
 }
 
+// CUSTOMER PROFILE
+
 export interface CustomerProfile {
-  customerId: 1;
+  customerId: number;
   fullName: string;
   email: string;
   profilePicture?: string | null;
   role: "CUSTOMER";
 }
+
+// PAGING
 
 export interface Paging {
   page: number;
@@ -40,6 +62,8 @@ export interface Paging {
   hasNext: boolean;
   hasPrevious: boolean;
 }
+
+// API RESPONSES
 
 export interface MerchantListAllResponse {
   status: {
@@ -55,4 +79,22 @@ export interface MerchantDetailResponse {
     description: string;
   };
   data: MerchantProfile;
+}
+
+export interface MeResponse {
+  id: number;
+  username: string;
+  email: string;
+  fullName: string;
+  role: string;
+  profilePicture: string | null;
+  merchantProfile: MerchantProfile | null;
+  customerProfile: CustomerProfile | null;
+}
+
+export interface CustomerProfile {
+  id: number;
+  fullName: string;
+  phoneNumber: string;
+  location: string | null;
 }

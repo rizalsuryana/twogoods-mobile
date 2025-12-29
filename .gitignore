@@ -41,6 +41,6 @@ yarn-error.*
 /android
 .vscode
 .env
-trash.json
+trash.ts
 Product.seeder.ts
 BlankScreen.tsx
